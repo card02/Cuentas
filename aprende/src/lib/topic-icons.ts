@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Boxes,
   ChartColumn,
   Database,
   LayoutDashboard,
@@ -20,6 +21,7 @@ export const TOPIC_ICONS: Record<string, LucideIcon> = {
   sparkles: Sparkles,
   terminal: Terminal,
   book: BookOpen,
+  boxes: Boxes,
 }
 
 export function topicIcon(name: string): LucideIcon {

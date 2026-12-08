@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils'
 const LANG_LABEL: Record<string, string> = {
   sql: 'SQL',
   dax: 'DAX',
+  m: 'Power Query (M)',
   ts: 'TypeScript',
   python: 'Python',
   bash: 'Terminal',

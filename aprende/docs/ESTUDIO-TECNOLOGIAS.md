@@ -79,6 +79,20 @@ El servidor valida el tipo real del archivo (no solo la extensión) y limita el 
 
 Las lecciones se escriben en archivos TypeScript dentro de `content/`: tienen tipos (el editor avisa si falta algo), quedan versionadas en GitHub y las pruebas revisan que cada ejercicio esté bien armado. Al iniciar en local o al desplegar se copian a la base de datos, que es de donde la app las lee. Así, en la Fase 3 un editor web puede escribir directo en la base sin cambiar el resto.
 
+### Laboratorio SQL (Fase 2)
+
+| Opción | A favor | En contra |
+|---|---|---|
+| **PGlite en un Web Worker** ✅ | Postgres real (el mismo dialecto que la app) compilado a WebAssembly; corre en el celular sin servidor ni costo; cada persona tiene su copia y no puede dañar nada | La primera vez descarga unos 5 MB comprimidos (después quedan en la caché del navegador) y tarda ~3 s en arrancar |
+| SQLite en el navegador (sql.js) | Más liviano | Otro dialecto: lo aprendido no coincide del todo con Postgres |
+| Ejecutar en el servidor | Sin descarga extra | Hay que aislar cada consulta (seguridad), limita usuarios a la vez y cuesta dinero |
+
+**Cómo quedó:** el motor corre en un *Web Worker* para no congelar la pantalla. Cada consulta se ejecuta dentro de `BEGIN … ROLLBACK`, con límite de tiempo (si se pasa, se reinicia el motor). Para calificar se ejecuta también la solución y se comparan los resultados como conjuntos de filas: no importa el nombre ni el orden de las columnas, `1500` y `1500.00` cuentan igual y el orden de las filas solo se exige cuando el reto lo pide. Los mensajes de error más comunes de Postgres se traducen al español.
+
+### Repaso inteligente (Fase 2)
+
+Se eligió el sistema **Leitner** (cajas) por ser simple de explicar y de calcular: cada ejercicio respondido guarda su caja; si se acierta sube de caja y vuelve en 1, 3, 7, 14 o 30 días; si se falla vuelve a la caja 0 y sale en el siguiente repaso. Algoritmos como SM‑2 o FSRS ajustan mejor los intervalos, pero necesitan más historia por ejercicio; se pueden adoptar después sin cambiar las tablas (solo la función que calcula la próxima fecha).
+
 ### Publicación
 
 | Opción | A favor | En contra |
@@ -90,8 +104,8 @@ Las lecciones se escriben en archivos TypeScript dentro de `content/`: tienen ti
 ### Calidad
 
 - **Vitest**: pruebas de calificación de ejercicios, XP, niveles y rachas; validación de todo el contenido; y pruebas del backend (registro, login, sesiones, perfil, foto, desbloqueo de lecciones) sobre un Postgres en memoria.
-- **Playwright**: se usó durante el desarrollo para recorrer la app en un celular simulado (registro, lección completa con un error a propósito, perfil con foto, glosario, modo oscuro y escritorio) y para revisar que nada se salga de la pantalla desde 320 px de ancho.
-- **GitHub Actions**: `aprende-ci.yml` revisa tipos, corre pruebas y compila en cada cambio dentro de `aprende/`.
+- **Playwright**: pruebas de punta a punta en un celular emulado (`e2e/`): lección con un error y su repaso, retos del laboratorio SQL, consulta libre, perfil, cerrar y volver a entrar, y que ninguna página se salga de la pantalla a 320 px de ancho.
+- **GitHub Actions**: `aprende-ci.yml` revisa tipos, corre las pruebas, compila y ejecuta las pruebas de punta a punta en cada cambio dentro de `aprende/`.
 
 ## 3. Fases
 
@@ -103,12 +117,12 @@ Las lecciones se escriben en archivos TypeScript dentro de `content/`: tienen ti
 - PWA instalable, modo oscuro, diseño para celular y escritorio.
 - Pruebas, CI y guía de despliegue.
 
-### Fase 2 — Práctica real
+### Fase 2 — Práctica real (lista)
 
-- **Laboratorio SQL en el navegador**: escribir consultas reales contra la tienda de ejemplo (PGlite en el celular, sin servidor) y comparar el resultado con el esperado.
-- **Repaso inteligente**: volver a practicar los ejercicios fallados y los temas que no se han visto en días.
-- **Logros e insignias** (primera lección perfecta, racha de 7 días, tema completo).
-- Más lecciones: DAX avanzado, Power Query paso a paso, modelado dimensional, prompts para análisis de datos con Claude.
+- **Laboratorio SQL en el navegador**: 18 retos en tres niveles y consulta libre contra la base de una tienda (PGlite en el celular, sin servidor), calificados comparando el resultado con el esperado.
+- **Repaso inteligente** con repetición espaciada: vuelven los ejercicios fallados y los que tocan según su caja; práctica extra con los que hace más tiempo no se ven.
+- **17 logros e insignias** (primera lección, lecciones perfectas, rachas, temas completos, XP, nivel, retos SQL y repasos).
+- Más lecciones: DAX avanzado, Power Query paso a paso, el tema nuevo de modelado dimensional (3 lecciones) y Claude para análisis de datos. En total 8 temas, 31 lecciones y 20 diagramas.
 - Pruebas de punta a punta con Playwright en CI.
 
 ### Fase 3 — Administración y comodidad

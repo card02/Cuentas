@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+  <rect width="480" height="340" fill="#ffffff"/>
+  <g>
+    <rect x="24" y="14" width="432" height="62" rx="14" fill="#f0fdfa" stroke="#5eead4" stroke-width="2"/>
+    <circle cx="60" cy="45" r="20" fill="#0f766e"/><text x="60" y="52" font-size="18" font-weight="800" fill="#ffffff" text-anchor="middle">1</text>
+    <text x="94" y="40" font-size="16" font-weight="800" fill="#134e4a">Proceso de negocio</text>
+    <text x="94" y="62" font-size="14" fill="#115e59">Ventas en tienda</text>
+    <rect x="24" y="96" width="432" height="62" rx="14" fill="#f0fdfa" stroke="#5eead4" stroke-width="2"/>
+    <circle cx="60" cy="127" r="20" fill="#0f766e"/><text x="60" y="134" font-size="18" font-weight="800" fill="#ffffff" text-anchor="middle">2</text>
+    <text x="94" y="122" font-size="16" font-weight="800" fill="#134e4a">Granularidad</text>
+    <text x="94" y="144" font-size="14" fill="#115e59">Una fila = un producto en un ticket</text>
+    <rect x="24" y="178" width="432" height="62" rx="14" fill="#f0fdfa" stroke="#5eead4" stroke-width="2"/>
+    <circle cx="60" cy="209" r="20" fill="#0f766e"/><text x="60" y="216" font-size="18" font-weight="800" fill="#ffffff" text-anchor="middle">3</text>
+    <text x="94" y="204" font-size="16" font-weight="800" fill="#134e4a">Dimensiones</text>
+    <text x="94" y="226" font-size="14" fill="#115e59">Fecha · Producto · Tienda · Cliente</text>
+    <rect x="24" y="260" width="432" height="62" rx="14" fill="#0f766e"/>
+    <circle cx="60" cy="291" r="20" fill="#ffffff"/><text x="60" y="298" font-size="18" font-weight="800" fill="#0f766e" text-anchor="middle">4</text>
+    <text x="94" y="286" font-size="16" font-weight="800" fill="#ffffff">Hechos (medidas)</text>
+    <text x="94" y="308" font-size="14" fill="#ccfbf1">Cantidad · Monto · Descuento</text>
+  </g>
+  <g fill="#14b8a6"><polygon points="400,78 412,78 406,92"/><polygon points="400,160 412,160 406,174"/><polygon points="400,242 412,242 406,256"/></g>
+</svg>

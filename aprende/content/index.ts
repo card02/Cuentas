@@ -3,6 +3,7 @@ import { claude } from './topics/claude'
 import { claudeCode } from './topics/claude-code'
 import { etl } from './topics/etl'
 import { mcp } from './topics/mcp'
+import { modelado } from './topics/modelado'
 import { powerbi } from './topics/powerbi'
 import { sql } from './topics/sql'
 import { tableros } from './topics/tableros'
@@ -29,4 +30,4 @@ export const areas: AreaContent[] = [
   },
 ]
 
-export const topics: TopicContent[] = [powerbi, sql, etl, tableros, claude, claudeCode, mcp]
+export const topics: TopicContent[] = [powerbi, sql, etl, modelado, tableros, claude, claudeCode, mcp]

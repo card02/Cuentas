@@ -29,8 +29,9 @@ export default async function LandingPage() {
             Aprende en minutos al día, <span className="text-primary">practicando</span>.
           </h1>
           <p className="text-lg text-pretty text-muted-foreground">
-            Lecciones cortas con conceptos claros, diagramas y ejercicios interactivos de Power BI, SQL, ETL, tableros, Claude,
-            Claude Code y MCP. Gana XP, mantén tu racha y mira tu avance.
+            Lecciones cortas con conceptos claros, diagramas y ejercicios interactivos de Power BI, SQL, ETL, modelado
+            dimensional, tableros, Claude, Claude Code y MCP, más un laboratorio para escribir SQL de verdad. Gana XP, mantén tu
+            racha y repasa justo a tiempo.
           </p>
           <div className="grid gap-3 sm:flex sm:justify-center md:justify-start">
             <Button asChild size="lg">

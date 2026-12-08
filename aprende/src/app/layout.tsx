@@ -5,7 +5,7 @@ import { Providers } from '@/components/providers'
 
 export const metadata: Metadata = {
   title: { default: 'Aprende', template: '%s · Aprende' },
-  description: 'Lecciones cortas y ejercicios de Power BI, SQL, ETL, tableros, Claude, Claude Code y MCP.',
+  description: 'Lecciones cortas y ejercicios de Power BI, SQL, ETL, modelado dimensional, tableros, Claude, Claude Code y MCP.',
   applicationName: 'Aprende',
   appleWebApp: { capable: true, title: 'Aprende', statusBarStyle: 'default' },
   formatDetection: { telephone: false },

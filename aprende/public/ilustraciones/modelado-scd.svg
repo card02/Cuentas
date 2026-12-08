@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+  <rect width="480" height="340" fill="#ffffff"/>
+  <text x="240" y="26" font-size="14" font-weight="700" fill="#374151" text-anchor="middle">Ana (C-07) se muda de Antigua a Guatemala</text>
+  <rect x="16" y="40" width="448" height="96" rx="14" fill="#f9fafb" stroke="#d1d5db" stroke-width="2"/>
+  <text x="32" y="64" font-size="14" font-weight="800" fill="#374151">Tipo 1 · sobrescribir</text>
+  <text x="300" y="64" font-size="12" font-weight="700" fill="#b91c1c">se pierde la historia</text>
+  <g font-size="12">
+    <text x="32" y="90" font-weight="700" fill="#6b7280">cliente_id</text><text x="120" y="90" font-weight="700" fill="#6b7280">nombre</text><text x="210" y="90" font-weight="700" fill="#6b7280">ciudad</text>
+    <text x="32" y="116" fill="#111827">C-07</text><text x="120" y="116" fill="#111827">Ana</text>
+    <text x="210" y="116" fill="#9ca3af" text-decoration="line-through">Antigua</text>
+    <text x="270" y="116" font-weight="800" fill="#111827">Guatemala</text>
+  </g>
+  <rect x="16" y="152" width="448" height="172" rx="14" fill="#f0fdfa" stroke="#5eead4" stroke-width="2"/>
+  <text x="32" y="176" font-size="14" font-weight="800" fill="#134e4a">Tipo 2 · nueva fila con vigencia</text>
+  <text x="304" y="176" font-size="12" font-weight="700" fill="#0f766e">se conserva la historia</text>
+  <g font-size="12">
+    <text x="32" y="204" font-weight="700" fill="#115e59">key</text><text x="68" y="204" font-weight="700" fill="#115e59">cliente_id</text><text x="140" y="204" font-weight="700" fill="#115e59">ciudad</text><text x="220" y="204" font-weight="700" fill="#115e59">desde</text><text x="300" y="204" font-weight="700" fill="#115e59">hasta</text><text x="382" y="204" font-weight="700" fill="#115e59">actual</text>
+    <rect x="24" y="214" width="432" height="32" rx="8" fill="#ffffff"/>
+    <text x="32" y="235" fill="#374151">17</text><text x="68" y="235" fill="#374151">C-07</text><text x="140" y="235" fill="#374151">Antigua</text><text x="220" y="235" fill="#374151">2024-05-10</text><text x="300" y="235" fill="#374151">2026-02-28</text><text x="382" y="235" fill="#374151">no</text>
+    <rect x="24" y="254" width="432" height="32" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+    <text x="32" y="275" font-weight="800" fill="#134e4a">58</text><text x="68" y="275" fill="#134e4a">C-07</text><text x="140" y="275" font-weight="800" fill="#134e4a">Guatemala</text><text x="220" y="275" fill="#134e4a">2026-03-01</text><text x="300" y="275" fill="#134e4a">9999-12-31</text><text x="382" y="275" font-weight="800" fill="#134e4a">sí</text>
+  </g>
+  <text x="32" y="310" font-size="12" fill="#115e59">Las ventas viejas apuntan a la key 17; las nuevas, a la 58.</text>
+</svg>

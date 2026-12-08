@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 
 /**
  * Formato ligero y seguro (sin HTML): **negrita**, `código`,
- * párrafos separados por línea en blanco y viñetas con "- ".
+ * párrafos separados por línea en blanco, viñetas con "- " y listas numeradas con "1. ".
  */
 function inline(text: string, keyPrefix: string): ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
@@ -36,6 +36,23 @@ export function RichText({ text, className }: { text: string; className?: string
                 </li>
               ))}
             </ul>
+          )
+        }
+        if (lines.every((l) => /^\d+\.\s/.test(l.trim()))) {
+          return (
+            <ol key={bi} className="grid gap-2">
+              {lines.map((l, li) => {
+                const [, n, rest] = l.trim().match(/^(\d+)\.\s+(.*)$/)!
+                return (
+                  <li key={li} className="flex gap-2.5">
+                    <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent text-xs font-black text-accent-foreground" aria-hidden>
+                      {n}
+                    </span>
+                    <span>{inline(rest!, `${bi}-${li}`)}</span>
+                  </li>
+                )
+              })}
+            </ol>
           )
         }
         return (

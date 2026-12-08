@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+  <rect width="480" height="340" fill="#ffffff"/>
+  <rect x="14" y="20" width="150" height="172" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/>
+  <text x="89" y="46" font-size="14" font-weight="800" fill="#7c2d12" text-anchor="middle">Tú das</text>
+  <g font-size="13" fill="#9a3412">
+    <text x="28" y="76">• Pregunta de</text><text x="40" y="94">negocio</text>
+    <text x="28" y="120">• Esquema y motor</text>
+    <text x="28" y="146">• Formato de</text><text x="40" y="164">respuesta</text>
+  </g>
+  <line x1="166" y1="106" x2="190" y2="106" stroke="#c2410c" stroke-width="3"/><polygon points="188,99 202,106 188,113" fill="#c2410c"/>
+  <circle cx="240" cy="106" r="38" fill="#c2410c"/>
+  <text x="240" y="112" font-size="16" font-weight="800" fill="#ffffff" text-anchor="middle">Claude</text>
+  <line x1="280" y1="106" x2="304" y2="106" stroke="#c2410c" stroke-width="3"/><polygon points="302,99 316,106 302,113" fill="#c2410c"/>
+  <rect x="316" y="20" width="150" height="172" rx="14" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/>
+  <text x="391" y="46" font-size="14" font-weight="800" fill="#7c2d12" text-anchor="middle">Propone</text>
+  <g font-size="13" fill="#9a3412">
+    <text x="330" y="76">• Consulta SQL,</text><text x="342" y="94">DAX o pasos M</text>
+    <text x="330" y="120">• Explicación</text>
+    <text x="330" y="146">• Supuestos y</text><text x="342" y="164">dudas</text>
+  </g>
+  <path d="M391 194 L391 262 L346 262" fill="none" stroke="#6b7280" stroke-width="2.5"/>
+  <polygon points="346,255 332,262 346,269" fill="#6b7280"/>
+  <rect x="130" y="232" width="200" height="62" rx="14" fill="#111827"/>
+  <text x="230" y="258" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">Tú verificas</text>
+  <text x="230" y="279" font-size="12" fill="#d1d5db" text-anchor="middle">ejecutar · comparar · ajustar</text>
+  <path d="M128 262 L89 262 L89 206" fill="none" stroke="#6b7280" stroke-width="2.5"/>
+  <polygon points="82,208 89,194 96,208" fill="#6b7280"/>
+  <text x="240" y="324" font-size="12" fill="#6b7280" text-anchor="middle">Repite hasta que el resultado tenga sentido con lo que conoces</text>
+</svg>

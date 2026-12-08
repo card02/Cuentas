@@ -10,7 +10,7 @@ export type CodeBlock = { lang: string; text: string }
 export type ConceptStep = {
   kind: 'concept'
   title: string
-  /** Texto con formato ligero: **negrita**, `código`, párrafos separados por línea en blanco y viñetas con "- ". */
+  /** Texto con formato ligero: **negrita**, `código`, párrafos separados por línea en blanco, viñetas con "- " y listas numeradas con "1. ". */
   body: string
   image?: Media
   code?: CodeBlock

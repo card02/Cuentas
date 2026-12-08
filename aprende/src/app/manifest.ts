@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Aprende — Datos e IA',
     short_name: 'Aprende',
-    description: 'Lecciones cortas y ejercicios de Power BI, SQL, ETL, tableros, Claude, Claude Code y MCP.',
+    description: 'Lecciones cortas y ejercicios de Power BI, SQL, ETL, modelado dimensional, tableros, Claude, Claude Code y MCP.',
     lang: 'es',
     start_url: '/aprende',
     scope: '/',

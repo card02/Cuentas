@@ -222,5 +222,103 @@ export const claude: TopicContent = {
         },
       ],
     },
+    {
+      slug: 'analisis-datos',
+      title: 'Claude para análisis de datos',
+      summary: 'Prompts para SQL, DAX y hallazgos, verificar cifras y cuidar los datos.',
+      xp: 15,
+      minutes: 7,
+      steps: [
+        {
+          kind: 'concept',
+          title: 'Un analista de apoyo',
+          body: 'En el trabajo con datos, Claude te ayuda a:\n\n- Escribir y **explicar** consultas SQL, medidas DAX y pasos de Power Query.\n- Resumir un CSV o un Excel, proponer gráficos y detectar valores raros.\n- Redactar conclusiones para un informe o un correo.\n\nEn claude.ai puedes subir archivos y, si la ejecución de código está activa, Claude calcula sobre ellos con código. La responsabilidad de **verificar** el resultado sigue siendo tuya.',
+        },
+        {
+          kind: 'concept',
+          title: 'Dale contexto: esquema + pregunta',
+          body: 'Claude no conoce tu base de datos. Cuéntale el **motor** (PostgreSQL, SQL Server…), el **esquema** de las tablas y la **pregunta de negocio**. Separa cada parte con etiquetas y di qué formato esperas.',
+          image: {
+            src: '/ilustraciones/claude-analisis.svg',
+            alt: 'Ciclo de trabajo: tú das la pregunta, el esquema y el formato; Claude propone la consulta, la explicación y sus supuestos; tú verificas ejecutando, comparando y ajustando',
+          },
+          code: {
+            lang: 'text',
+            text: 'Eres analista de datos. Trabajo con PostgreSQL.\n\n<esquema>\nventas(id, fecha, cliente_id, total)\nclientes(id, nombre, ciudad)\n</esquema>\n\n<pregunta>\n¿Qué 5 ciudades compraron más en el primer semestre de 2026?\n</pregunta>\n\nDevuelve la consulta SQL y explica en 3 viñetas qué hace.\nSi falta información, pregúntame antes de suponer.',
+          },
+        },
+        {
+          kind: 'choice',
+          prompt: '¿Qué mejora más la consulta SQL que te propone Claude?',
+          options: [
+            'Incluir el esquema de las tablas y el motor de base de datos',
+            'Escribir la pregunta en mayúsculas',
+            'Pedirle que responda lo más rápido posible',
+            'No decir para qué es la consulta',
+          ],
+          answer: 0,
+          explain: 'Con los nombres reales de tablas y columnas, y el dialecto correcto, la consulta funciona a la primera con mucha más frecuencia.',
+        },
+        {
+          kind: 'concept',
+          title: 'Pide resultados que puedas verificar',
+          body: '- Pide el **formato**: una tabla, viñetas, JSON o una medida DAX lista para pegar.\n- Pide que muestre la **fórmula o el código** con que calculó cada cifra.\n- Pide que **separe** los datos de su interpretación y que diga sus **supuestos**.\n- Compara con un número que ya conoces (por ejemplo, el total del mes) antes de confiar en el resto.',
+        },
+        {
+          kind: 'truefalse',
+          statement: 'Si Claude calcula un total, puedes pegarlo en tu informe sin revisarlo.',
+          answer: false,
+          explain: 'Los modelos pueden equivocarse, sobre todo al calcular de memoria. Pide el código o la fórmula, ejecútalo y compáralo con datos que conoces.',
+        },
+        {
+          kind: 'concept',
+          title: 'Cuida los datos',
+          body: '- No compartas datos personales o confidenciales si tu organización no lo permite.\n- Muchas veces basta con el **esquema** y unas **filas de ejemplo inventadas o anonimizadas**.\n- Cambia nombres por identificadores y quita columnas sensibles (teléfonos, salarios) que no hagan falta.\n- Revisa las políticas de tu empresa sobre herramientas de IA.',
+        },
+        {
+          kind: 'choice',
+          prompt: 'Necesitas ayuda con una consulta sobre una tabla de empleados con nombres, teléfonos y salarios. ¿Qué es lo más prudente?',
+          options: [
+            'Compartir solo el esquema y unas filas de ejemplo anonimizadas',
+            'Pegar la tabla completa para que tenga todo el contexto',
+            'Enviar una captura de pantalla con los datos reales',
+            'No describir la tabla y dejar que adivine',
+          ],
+          answer: 0,
+          explain: 'Para escribir la consulta, Claude necesita la estructura, no los datos reales.',
+        },
+        {
+          kind: 'order',
+          prompt: 'Ordena un buen flujo de trabajo con Claude para un análisis.',
+          items: [
+            'Plantear la pregunta de negocio',
+            'Dar el esquema y el contexto',
+            'Pedir la consulta con su explicación',
+            'Ejecutarla y comparar con datos que conoces',
+            'Pedir ajustes o una interpretación del resultado',
+          ],
+          explain: 'Es un ciclo: si el resultado no cuadra, das más contexto y repites.',
+        },
+        {
+          kind: 'fill',
+          prompt: 'Completa el prompt para obtener una medida de Power BI.',
+          text: 'Escribe una medida ___ que calcule el margen como Ganancia entre Ventas, usando DIVIDE.',
+          answers: ['DAX'],
+          distractors: ['CSS', 'Python', 'HTML'],
+          explain: 'Las medidas de Power BI se escriben en DAX. Nombrar el lenguaje y la función que prefieres acota la respuesta.',
+        },
+        {
+          kind: 'match',
+          prompt: 'Une cada parte del prompt con lo que logra.',
+          pairs: [
+            ['<esquema>…</esquema>', 'Separa el contexto de las instrucciones'],
+            ['Pregúntame si falta información', 'Evita suposiciones'],
+            ['Explica en 3 viñetas', 'Define el formato de salida'],
+            ['Muestra la fórmula usada', 'Permite verificar las cifras'],
+          ],
+          explain: 'Un buen prompt de análisis da contexto, acota el formato y deja espacio para dudas.',
+        },
+      ],
+    },
   ],
 }
