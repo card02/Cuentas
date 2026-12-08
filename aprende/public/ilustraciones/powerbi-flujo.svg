@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+  <rect width="480" height="300" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#d97706"/></marker>
+  </defs>
+  <g font-size="15" text-anchor="middle">
+    <rect x="16" y="20" width="132" height="104" rx="14" fill="#fffbeb" stroke="#fbbf24" stroke-width="2"/>
+    <ellipse cx="82" cy="46" rx="18" ry="6" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+    <path d="M64 46 v20 a18 6 0 0 0 36 0 v-20" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+    <text x="82" y="94" font-weight="700" fill="#78350f">1 Orígenes</text>
+    <text x="82" y="113" fill="#92400e" font-size="13">Excel, SQL, web</text>
+
+    <rect x="174" y="20" width="132" height="104" rx="14" fill="#fffbeb" stroke="#fbbf24" stroke-width="2"/>
+    <path d="M222 38 h36 l-13 16 v14 l-10 5 v-19 z" fill="#fde68a" stroke="#d97706" stroke-width="2" stroke-linejoin="round"/>
+    <text x="240" y="94" font-weight="700" fill="#78350f">2 Power Query</text>
+    <text x="240" y="113" fill="#92400e" font-size="13">limpiar y transformar</text>
+
+    <rect x="332" y="20" width="132" height="104" rx="14" fill="#fffbeb" stroke="#fbbf24" stroke-width="2"/>
+    <g stroke="#d97706" stroke-width="2"><line x1="398" y1="52" x2="378" y2="68"/><line x1="398" y1="52" x2="418" y2="68"/></g>
+    <circle cx="398" cy="48" r="9" fill="#d97706"/><circle cx="376" cy="70" r="7" fill="#fde68a" stroke="#d97706" stroke-width="2"/><circle cx="420" cy="70" r="7" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+    <text x="398" y="94" font-weight="700" fill="#78350f">3 Modelo</text>
+    <text x="398" y="113" fill="#92400e" font-size="13">tablas relacionadas</text>
+
+    <rect x="332" y="168" width="132" height="104" rx="14" fill="#fffbeb" stroke="#fbbf24" stroke-width="2"/>
+    <text x="398" y="214" font-size="26" font-style="italic" font-weight="700" fill="#d97706">fx</text>
+    <text x="398" y="242" font-weight="700" fill="#78350f">4 DAX</text>
+    <text x="398" y="261" fill="#92400e" font-size="13">medidas y KPI</text>
+
+    <rect x="174" y="168" width="132" height="104" rx="14" fill="#fffbeb" stroke="#fbbf24" stroke-width="2"/>
+    <g fill="#d97706"><rect x="222" y="196" width="9" height="20" rx="2"/><rect x="235" y="186" width="9" height="30" rx="2"/><rect x="248" y="192" width="9" height="24" rx="2"/></g>
+    <text x="240" y="242" font-weight="700" fill="#78350f">5 Informe</text>
+    <text x="240" y="261" fill="#92400e" font-size="13">visuales interactivos</text>
+
+    <rect x="16" y="168" width="132" height="104" rx="14" fill="#d97706"/>
+    <path d="M64 214 a12 12 0 0 1 4 -22 a16 16 0 0 1 30 4 a10 10 0 0 1 -2 18 z" fill="#ffffff"/>
+    <text x="82" y="242" font-weight="700" fill="#ffffff">6 Service</text>
+    <text x="82" y="261" fill="#fffbeb" font-size="13">publicar y compartir</text>
+  </g>
+  <g stroke="#d97706" stroke-width="3" fill="none" marker-end="url(#a)">
+    <line x1="150" y1="72" x2="170" y2="72"/>
+    <line x1="308" y1="72" x2="328" y2="72"/>
+    <line x1="398" y1="126" x2="398" y2="164"/>
+    <line x1="330" y1="220" x2="310" y2="220"/>
+    <line x1="172" y1="220" x2="152" y2="220"/>
+  </g>
+</svg>

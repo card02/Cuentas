@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+  <rect width="480" height="290" fill="#ffffff"/>
+  <text x="240" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">Orden en que el motor procesa la consulta</text>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9ca3af"/></marker>
+  </defs>
+  <g font-size="15" font-weight="700">
+    <rect x="16" y="62" width="100" height="48" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="66" y="92" text-anchor="middle" fill="#065f46">1 FROM</text>
+    <rect x="130" y="62" width="100" height="48" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="180" y="92" text-anchor="middle" fill="#065f46">2 WHERE</text>
+    <rect x="244" y="62" width="104" height="48" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="296" y="92" text-anchor="middle" fill="#065f46">3 GROUP BY</text>
+    <rect x="362" y="62" width="102" height="48" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="413" y="92" text-anchor="middle" fill="#065f46">4 HAVING</text>
+    <rect x="362" y="170" width="102" height="48" rx="12" fill="#7c3aed"/>
+    <text x="413" y="200" text-anchor="middle" fill="#ffffff">5 SELECT</text>
+    <rect x="232" y="170" width="116" height="48" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="290" y="200" text-anchor="middle" fill="#065f46">6 ORDER BY</text>
+    <rect x="118" y="170" width="100" height="48" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="168" y="200" text-anchor="middle" fill="#065f46">7 LIMIT</text>
+  </g>
+  <g stroke="#9ca3af" stroke-width="2.5" fill="none" marker-end="url(#a)">
+    <line x1="117" y1="86" x2="127" y2="86"/>
+    <line x1="231" y1="86" x2="241" y2="86"/>
+    <line x1="349" y1="86" x2="359" y2="86"/>
+    <path d="M413 111 L413 166"/>
+    <line x1="361" y1="194" x2="351" y2="194"/>
+    <line x1="231" y1="194" x2="221" y2="194"/>
+  </g>
+  <text x="240" y="258" text-anchor="middle" font-size="15" fill="#4b5563">SELECT se escribe primero, pero se calcula en el paso 5:</text>
+  <text x="240" y="279" text-anchor="middle" font-size="15" fill="#4b5563">por eso WHERE no conoce los alias del SELECT.</text>
+</svg>

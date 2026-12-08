@@ -4,6 +4,8 @@ App web para llevar tus cuentas personales en **quetzales**: salario por quincen
 
 Funciona en el celular y en la computadora, se puede **instalar como app** desde el navegador y sigue funcionando sin internet.
 
+> **Nuevo en este repositorio: [Aprende](aprende/README.md)** — app de aprendizaje estilo Duolingo (Power BI, SQL, ETL, tableros, Claude, Claude Code y MCP) con cuentas de usuario, base de datos y lecciones interactivas. Vive en la carpeta `aprende/` y es independiente de *Mis Cuentas*.
+
 ## Qué puedes hacer
 
 - **Resumen del mes**: cuánto te queda libre después de pagos fijos y gastos, cuánto tienes en mano, cuánto debes reservar para los pagos de fin de mes y cuánto puedes gastar hoy sin afectarlos.

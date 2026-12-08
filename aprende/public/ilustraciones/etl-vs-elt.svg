@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+  <rect width="480" height="290" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6b7280"/></marker>
+  </defs>
+  <text x="20" y="34" font-size="17" font-weight="800" fill="#0e7490">ETL <tspan font-weight="400" font-size="14" fill="#4b5563">transformar antes de cargar</tspan></text>
+  <g font-size="14" text-anchor="middle" font-weight="600">
+    <rect x="20" y="50" width="120" height="70" rx="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="2"/>
+    <text x="80" y="90" fill="#374151">Origen</text>
+    <rect x="180" y="50" width="120" height="70" rx="12" fill="#0891b2"/>
+    <text x="240" y="82" fill="#ffffff">Transformar</text>
+    <text x="240" y="102" fill="#cffafe" font-size="12" font-weight="400">servidor ETL</text>
+    <rect x="340" y="50" width="120" height="70" rx="12" fill="#ecfeff" stroke="#67e8f9" stroke-width="2"/>
+    <text x="400" y="82" fill="#164e63">Almacén</text>
+    <text x="400" y="102" fill="#0e7490" font-size="12" font-weight="400">datos listos</text>
+  </g>
+  <text x="20" y="174" font-size="17" font-weight="800" fill="#7c3aed">ELT <tspan font-weight="400" font-size="14" fill="#4b5563">cargar y transformar en el destino</tspan></text>
+  <g font-size="14" text-anchor="middle" font-weight="600">
+    <rect x="20" y="190" width="120" height="70" rx="12" fill="#f3f4f6" stroke="#d1d5db" stroke-width="2"/>
+    <text x="80" y="230" fill="#374151">Origen</text>
+    <rect x="180" y="190" width="280" height="70" rx="12" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="2"/>
+    <text x="250" y="216" fill="#5b21b6">Almacén en la nube</text>
+    <rect x="196" y="226" width="110" height="26" rx="8" fill="#ede9fe"/>
+    <text x="251" y="244" fill="#5b21b6" font-size="12">datos crudos</text>
+    <rect x="334" y="204" width="114" height="44" rx="10" fill="#7c3aed"/>
+    <text x="391" y="231" fill="#ffffff">Transformar</text>
+  </g>
+  <g stroke="#6b7280" stroke-width="2.5" marker-end="url(#a)">
+    <line x1="142" y1="85" x2="176" y2="85"/>
+    <line x1="302" y1="85" x2="336" y2="85"/>
+    <line x1="142" y1="225" x2="176" y2="225"/>
+    <line x1="308" y1="239" x2="330" y2="232"/>
+  </g>
+</svg>

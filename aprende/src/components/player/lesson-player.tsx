@@ -1,0 +1,240 @@
+'use client'
+
+import { CircleCheck, CircleX, LoaderCircle, X } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { Progress } from '@/components/ui/progress'
+import { api, type ApiError } from '@/lib/api-client'
+import { correctAnswerText, gradeStep, isExercise, type StepData } from '@/lib/steps'
+import { cn } from '@/lib/utils'
+import type { CompletionResult } from '@/server/services/progress'
+import { Completion } from './completion'
+import { ConceptView } from './concept-view'
+import { ExerciseView } from './exercises'
+
+type Step = { id: string; data: StepData }
+
+const PRAISE = ['¡Correcto!', '¡Excelente!', '¡Muy bien!', '¡Así se hace!', '¡Perfecto!']
+
+export function LessonPlayer({
+  lesson,
+  topic,
+  steps,
+}: {
+  lesson: { id: string; title: string }
+  topic: { slug: string; title: string; color: string }
+  steps: Step[]
+}) {
+  const router = useRouter()
+  const [run, setRun] = useState(0) // se incrementa al repetir la lección
+  const [queue, setQueue] = useState<number[]>(() => steps.map((_, i) => i))
+  const [pos, setPos] = useState(0)
+  const [completed, setCompleted] = useState(0)
+  const [value, setValue] = useState<unknown>(null)
+  const [checked, setChecked] = useState<null | boolean>(null)
+  const [attempts, setAttempts] = useState<Record<string, number>>({})
+  const firstAnswers = useRef<Record<string, unknown>>({})
+  const startedAt = useRef(Date.now())
+  const [result, setResult] = useState<CompletionResult | null>(null)
+  const [duration, setDuration] = useState(0)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [confirmExit, setConfirmExit] = useState(false)
+
+  const index = queue[pos] ?? 0
+  const step = steps[index]!
+  const isRetry = (attempts[step.id] ?? 0) > 0
+  const progress = (completed / steps.length) * 100
+
+  const finish = useCallback(async () => {
+    const durationSec = Math.round((Date.now() - startedAt.current) / 1000)
+    setDuration(durationSec)
+    setSubmitting(true)
+    setSubmitError(null)
+    try {
+      const r = await api<CompletionResult>(`/api/lessons/${encodeURIComponent(lesson.id)}/complete`, {
+        body: { answers: firstAnswers.current, durationSec },
+      })
+      setResult(r)
+      router.refresh()
+    } catch (err) {
+      setSubmitError((err as ApiError).message)
+    } finally {
+      setSubmitting(false)
+    }
+  }, [lesson.id, router])
+
+  const advance = useCallback(
+    (requeue: boolean) => {
+      const nextQueue = requeue ? [...queue, index] : queue
+      if (requeue) setQueue(nextQueue)
+      else setCompleted((c) => c + 1)
+      setValue(null)
+      setChecked(null)
+      if (pos + 1 < nextQueue.length) {
+        setPos(pos + 1)
+        window.scrollTo({ top: 0 })
+      } else {
+        void finish()
+      }
+    },
+    [queue, index, pos, finish],
+  )
+
+  const check = useCallback(
+    (answer: unknown) => {
+      if (!isExercise(step.data) || answer === null) return
+      const ok = gradeStep(step.data, answer)
+      if (!(step.id in firstAnswers.current)) firstAnswers.current[step.id] = answer
+      setAttempts((a) => ({ ...a, [step.id]: (a[step.id] ?? 0) + 1 }))
+      setChecked(ok)
+      if (!ok && typeof navigator !== 'undefined') navigator.vibrate?.(120)
+    },
+    [step],
+  )
+
+  function onPrimary() {
+    if (submitting) return
+    if (step.data.kind === 'concept') return advance(false)
+    if (checked === null) return check(value)
+    advance(!checked)
+  }
+
+  function onExerciseChange(v: unknown) {
+    setValue(v)
+    // En "emparejar" se comprueba solo al terminar todas las parejas.
+    if (step.data.kind === 'match' && v !== null) check(v)
+  }
+
+  // Enter = comprobar / continuar (útil en computadora).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || result || confirmExit) return
+      const target = e.target as HTMLElement
+      if (target.tagName === 'BUTTON') return
+      e.preventDefault()
+      document.getElementById('primary-action')?.click()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [result, confirmExit])
+
+  function restart() {
+    setRun((r) => r + 1)
+    setQueue(steps.map((_, i) => i))
+    setPos(0)
+    setCompleted(0)
+    setValue(null)
+    setChecked(null)
+    setAttempts({})
+    firstAnswers.current = {}
+    startedAt.current = Date.now()
+    setResult(null)
+    window.scrollTo({ top: 0 })
+  }
+
+  if (result) {
+    return <Completion result={result} durationSec={duration} color={topic.color} topicSlug={topic.slug} onRetry={restart} />
+  }
+
+  const exercise = isExercise(step.data) ? step.data : null
+  const canCheck = exercise ? value !== null && exercise.kind !== 'match' : true
+  const primaryLabel =
+    step.data.kind === 'concept' ? 'Continuar' : checked === null ? 'Comprobar' : checked ? 'Continuar' : 'Entendido'
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="pt-safe sticky top-0 z-30 bg-background/95 backdrop-blur">
+        <div className="mx-auto flex h-16 w-full max-w-2xl items-center gap-3 px-4">
+          <button
+            type="button"
+            onClick={() => setConfirmExit(true)}
+            className="grid size-10 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted"
+            aria-label="Salir de la lección"
+          >
+            <X className="size-7" strokeWidth={2.6} />
+          </button>
+          <Progress value={progress} className="h-4" color={topic.color} label="Avance de la lección" />
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-3 pb-64">
+        {isRetry && checked === null && (
+          <p className="mb-4 inline-flex rounded-full bg-streak/15 px-3 py-1 text-sm font-black text-streak">
+            Repaso: ¡inténtalo otra vez!
+          </p>
+        )}
+        {step.data.kind === 'concept' ? (
+          <ConceptView key={`${step.id}-${run}`} step={step.data} />
+        ) : (
+          <ExerciseView
+            key={`${step.id}-${run}-${attempts[step.id] ?? 0}-${pos}`}
+            step={step.data}
+            onChange={onExerciseChange}
+            locked={checked !== null}
+            correct={checked}
+            seed={`${step.id}-${run}-${pos}`}
+          />
+        )}
+      </main>
+
+      <footer
+        className={cn(
+          'pb-safe fixed inset-x-0 bottom-0 z-30 border-t-2 bg-background',
+          checked === true && 'border-transparent bg-success-soft',
+          checked === false && 'border-transparent bg-danger-soft',
+        )}
+      >
+        <div className="mx-auto grid w-full max-w-2xl gap-4 px-4 pt-4 pb-5">
+          {checked !== null && exercise && (
+            <div className="flex animate-pop gap-3" role="status" aria-live="polite">
+              {checked ? (
+                <CircleCheck className="size-9 shrink-0 fill-success text-success-soft" />
+              ) : (
+                <CircleX className="size-9 shrink-0 fill-danger text-danger-soft" />
+              )}
+              <div className={cn('grid gap-1', checked ? 'text-success-strong' : 'text-danger-strong')}>
+                <p className="text-xl font-black">{checked ? PRAISE[index % PRAISE.length] : 'Respuesta correcta:'}</p>
+                {!checked && <p className="font-bold whitespace-pre-line">{correctAnswerText(exercise)}</p>}
+                <p className="text-[15px] font-semibold opacity-90">{exercise.explain}</p>
+              </div>
+            </div>
+          )}
+          {submitError && (
+            <p className="text-center font-bold text-danger" role="alert">
+              {submitError}
+            </p>
+          )}
+          <Button
+            id="primary-action"
+            size="lg"
+            className="w-full"
+            variant={checked === false ? 'danger' : checked === true ? 'success' : 'default'}
+            disabled={(!canCheck && checked === null) || submitting}
+            onClick={submitError ? () => void finish() : onPrimary}
+          >
+            {submitting && <LoaderCircle className="animate-spin" />}
+            {submitError ? 'Reintentar' : submitting ? 'Guardando…' : primaryLabel}
+          </Button>
+        </div>
+      </footer>
+
+      <Dialog open={confirmExit} onOpenChange={setConfirmExit}>
+        <DialogContent>
+          <DialogTitle>¿Salir de la lección?</DialogTitle>
+          <DialogDescription>Si sales ahora perderás el avance de esta lección.</DialogDescription>
+          <div className="grid gap-3 pt-2">
+            <DialogClose asChild>
+              <Button size="lg">Seguir aprendiendo</Button>
+            </DialogClose>
+            <Button variant="ghost" className="text-danger" onClick={() => router.push(`/aprende/${topic.slug}`)}>
+              Salir
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}

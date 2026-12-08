@@ -1,0 +1,272 @@
+import type { TopicContent } from '../types'
+
+export const powerbi: TopicContent = {
+  slug: 'powerbi',
+  area: 'datos',
+  title: 'Power BI',
+  tagline: 'De datos sueltos a informes interactivos',
+  description:
+    'Conoce Power BI de punta a punta: obtener y transformar datos con Power Query, construir un modelo en estrella, escribir medidas DAX y publicar informes.',
+  icon: 'chart-column',
+  color: '#d97706',
+  lessons: [
+    {
+      slug: 'que-es',
+      title: '¿Qué es Power BI?',
+      summary: 'Sus componentes y el flujo de trabajo completo.',
+      steps: [
+        {
+          kind: 'concept',
+          title: 'Power BI en una frase',
+          body: '**Power BI** es la plataforma de Microsoft para análisis de datos e inteligencia de negocios. Te permite conectarte a muchas fuentes, limpiar los datos, relacionarlos y crear **informes interactivos** que otros pueden consultar desde la web o el celular.\n\nEl flujo de trabajo casi siempre es el mismo: **datos → Power Query → modelo → DAX → informe → publicar**.',
+          image: { src: '/ilustraciones/powerbi-flujo.svg', alt: 'Flujo de Power BI: orígenes de datos, Power Query, modelo, medidas DAX, informe y publicación en el servicio' },
+        },
+        {
+          kind: 'concept',
+          title: 'Las piezas de Power BI',
+          body: '- **Power BI Desktop**: aplicación gratuita para Windows donde construyes el modelo y diseñas los informes.\n- **Power BI Service** (app.powerbi.com): la nube donde publicas, compartes, programas actualizaciones y creas paneles.\n- **Power BI Mobile**: apps para ver informes en el celular.\n- **Power Query**: el editor para obtener y transformar datos (está dentro de Desktop).',
+        },
+        {
+          kind: 'match',
+          prompt: 'Une cada pieza con su función.',
+          pairs: [
+            ['Power BI Desktop', 'Crear modelos e informes'],
+            ['Power BI Service', 'Publicar y compartir en la nube'],
+            ['Power BI Mobile', 'Ver informes en el celular'],
+            ['Power Query', 'Limpiar y transformar datos'],
+          ],
+          explain: 'Normalmente construyes en Desktop, publicas en el Service y consultas desde cualquier lugar.',
+        },
+        {
+          kind: 'choice',
+          prompt: '¿Dónde diseñas normalmente un informe nuevo, con su modelo de datos?',
+          options: ['Power BI Desktop', 'Power BI Mobile', 'Microsoft Word', 'El correo electrónico'],
+          answer: 0,
+          explain: 'Power BI Desktop es la herramienta de autoría. El Service también permite editar, pero el modelado completo se hace en Desktop.',
+        },
+        {
+          kind: 'order',
+          prompt: 'Ordena el flujo típico para crear un informe.',
+          items: [
+            'Conectar a los orígenes de datos',
+            'Transformar en Power Query',
+            'Relacionar tablas en el modelo',
+            'Crear medidas con DAX',
+            'Diseñar las páginas del informe',
+            'Publicar en Power BI Service',
+          ],
+          explain: 'Primero los datos limpios y bien modelados; después los cálculos y las visualizaciones.',
+        },
+        {
+          kind: 'truefalse',
+          statement: 'Si tu informe usa un Excel guardado en tu computadora, el Service lo actualiza solo, sin configurar nada.',
+          answer: false,
+          explain: 'Para actualizar orígenes locales hace falta configurar una actualización programada y una puerta de enlace (gateway), o guardar el archivo en la nube (OneDrive/SharePoint).',
+        },
+        {
+          kind: 'choice',
+          prompt: 'En Power BI Service, ¿qué es un **panel** (dashboard)?',
+          options: [
+            'Una sola página con iconos anclados desde uno o varios informes',
+            'Otro nombre para una tabla de hechos',
+            'El editor de Power Query',
+            'Un archivo .pbix sin datos',
+          ],
+          answer: 0,
+          explain: 'Un informe puede tener muchas páginas interactivas; un panel del Service es una vista de una página que reúne visuales anclados de distintos informes.',
+        },
+      ],
+    },
+    {
+      slug: 'power-query',
+      title: 'Power Query',
+      summary: 'Obtener datos, pasos aplicados, combinar y anexar.',
+      steps: [
+        {
+          kind: 'concept',
+          title: 'Power Query: el ETL de Power BI',
+          body: 'Power Query es donde preparas los datos antes de analizarlos: los obtienes (Excel, CSV, SQL Server, web, SharePoint…), los limpias y les das forma.\n\nCada acción que haces queda registrada como un **paso aplicado**, escrito en el lenguaje **M**. Al actualizar, Power BI repite todos los pasos sobre los datos nuevos: limpias una vez y se aplica siempre.',
+        },
+        {
+          kind: 'truefalse',
+          statement: 'Los pasos aplicados de Power Query se repiten automáticamente cada vez que actualizas los datos.',
+          answer: true,
+          explain: 'Por eso no necesitas limpiar a mano cada mes: el proceso queda grabado como una receta.',
+        },
+        {
+          kind: 'concept',
+          title: 'Transformaciones más usadas',
+          body: '- **Cambiar tipo**: texto, número entero, decimal, fecha. Es lo primero que conviene revisar.\n- **Quitar filas**: vacías, con errores o duplicadas.\n- **Dividir columna**: por un delimitador (por ejemplo "Nombre, Apellido").\n- **Reemplazar valores**: corregir "Guate" por "Guatemala".\n- **Anular dinamización** (unpivot): convierte columnas en filas. Ideal cuando cada mes viene en su propia columna.',
+        },
+        {
+          kind: 'choice',
+          prompt: 'Tu Excel trae las ventas con una columna por mes (Ene, Feb, Mar…). ¿Qué transformación las convierte en dos columnas: Mes y Ventas?',
+          options: ['Anular dinamización de columnas', 'Dividir columna', 'Cambiar tipo', 'Quitar duplicados'],
+          answer: 0,
+          explain: 'Anular dinamización (unpivot) pasa las columnas de meses a filas, que es la forma ideal para analizar y filtrar.',
+        },
+        {
+          kind: 'concept',
+          title: 'Combinar vs. anexar consultas',
+          body: '- **Combinar consultas** (merge) agrega **columnas** de otra tabla usando una clave en común. Es el equivalente de un `JOIN` en SQL.\n- **Anexar consultas** (append) **apila filas** de tablas con las mismas columnas. Es el equivalente de un `UNION` en SQL.',
+        },
+        {
+          kind: 'choice',
+          prompt: 'Tienes `ventas_2025.xlsx` y `ventas_2026.xlsx` con las mismas columnas. ¿Cómo las juntas en una sola tabla?',
+          options: ['Anexar consultas', 'Combinar consultas', 'Anular dinamización', 'Crear una medida DAX'],
+          answer: 0,
+          explain: 'Como tienen las mismas columnas, solo hay que apilar las filas: eso es anexar.',
+        },
+        {
+          kind: 'match',
+          prompt: 'Une cada transformación con lo que hace.',
+          pairs: [
+            ['Combinar consultas', 'Trae columnas de otra tabla'],
+            ['Anexar consultas', 'Apila filas de tablas iguales'],
+            ['Anular dinamización', 'Convierte columnas en filas'],
+            ['Cambiar tipo', 'Define texto, número o fecha'],
+          ],
+          explain: 'Con estas cuatro resuelves la mayoría de los problemas de forma en los datos.',
+        },
+      ],
+    },
+    {
+      slug: 'modelo',
+      title: 'Modelo en estrella',
+      summary: 'Tablas de hechos y dimensiones, relaciones y tabla de fechas.',
+      steps: [
+        {
+          kind: 'concept',
+          title: 'Hechos y dimensiones',
+          body: 'Un buen modelo separa dos tipos de tablas:\n\n- **Tabla de hechos**: eventos que se miden, con números y muchas filas. Ejemplo: cada venta con su monto y cantidad.\n- **Tablas de dimensiones**: describen el contexto: **quién** (clientes), **qué** (productos), **cuándo** (calendario), **dónde** (tiendas).',
+        },
+        {
+          kind: 'choice',
+          prompt: '¿Cuál de estas tablas es una **tabla de hechos**?',
+          options: ['Ventas (fecha, producto, cliente, cantidad, monto)', 'Productos (nombre, categoría, marca)', 'Clientes (nombre, ciudad, segmento)', 'Calendario (fecha, mes, año)'],
+          answer: 0,
+          explain: 'Ventas registra eventos medibles (cantidad, monto). Las demás describen esos eventos: son dimensiones.',
+        },
+        {
+          kind: 'concept',
+          title: 'El esquema en estrella',
+          body: 'En el **esquema en estrella**, la tabla de hechos queda al centro y cada dimensión se conecta con una relación **uno a muchos (1:*)**: un producto aparece en muchas ventas.\n\nEs el diseño que Microsoft recomienda para Power BI: los filtros fluyen de las dimensiones hacia los hechos, las fórmulas son más simples y el informe es más rápido.',
+          image: { src: '/ilustraciones/powerbi-estrella.svg', alt: 'Esquema en estrella: tabla Ventas al centro conectada a Calendario, Producto, Cliente y Tienda' },
+        },
+        {
+          kind: 'match',
+          prompt: 'Une cada concepto del modelo con su descripción.',
+          pairs: [
+            ['Tabla de hechos', 'Eventos medibles como ventas'],
+            ['Dimensión', 'Describe quién, qué, cuándo, dónde'],
+            ['Relación 1:*', 'Una fila de un lado, muchas del otro'],
+            ['Clave', 'Columna que une dos tablas'],
+          ],
+          explain: 'Con estos cuatro conceptos puedes leer cualquier modelo de Power BI.',
+        },
+        {
+          kind: 'concept',
+          title: 'La tabla de calendario',
+          body: 'Crea una tabla **Calendario** con una fila por día (fecha, mes, trimestre, año, día de la semana) y **márcala como tabla de fechas**. Así funcionan las funciones de inteligencia de tiempo: acumulados del año, comparación con el año anterior, etc.\n\nOtro consejo: deja la dirección de filtro **simple** (de la dimensión a los hechos) salvo que tengas una razón clara para cambiarla.',
+          tip: 'Una tabla de calendario se puede crear con DAX: Calendario = CALENDARAUTO()',
+        },
+        {
+          kind: 'truefalse',
+          statement: 'Lo recomendado es juntar todo en una sola tabla enorme en lugar de usar un modelo en estrella.',
+          answer: false,
+          explain: 'Una tabla única repite datos, pesa más y complica los cálculos. El esquema en estrella es más eficiente y fácil de mantener.',
+        },
+        {
+          kind: 'choice',
+          prompt: '¿Para qué sirve principalmente la tabla de calendario?',
+          options: [
+            'Para analizar por fechas y comparar periodos',
+            'Para guardar las contraseñas del informe',
+            'Para reemplazar a la tabla de hechos',
+            'Para cambiar los colores del tema',
+          ],
+          answer: 0,
+          explain: 'Permite agrupar por mes, trimestre o año y usar funciones como TOTALYTD o SAMEPERIODLASTYEAR.',
+        },
+      ],
+    },
+    {
+      slug: 'dax',
+      title: 'Medidas con DAX',
+      summary: 'Medidas vs. columnas, CALCULATE, DIVIDE e inteligencia de tiempo.',
+      xp: 15,
+      minutes: 7,
+      steps: [
+        {
+          kind: 'concept',
+          title: 'DAX: medidas y columnas calculadas',
+          body: '**DAX** (Data Analysis Expressions) es el lenguaje de fórmulas de Power BI.\n\n- Una **medida** se calcula en el momento, según los filtros del visual (por mes, por tienda…). Es lo que usarás casi siempre para totales y KPI.\n- Una **columna calculada** se calcula fila por fila al actualizar y se guarda en el modelo (ocupa espacio).',
+          code: { lang: 'dax', text: 'Ventas Totales = SUM ( Ventas[Monto] )' },
+        },
+        {
+          kind: 'choice',
+          prompt: 'Quieres un total de ventas que cambie al filtrar por mes, tienda o producto. ¿Qué creas?',
+          options: ['Una medida', 'Una columna calculada', 'Una tabla nueva en Excel', 'Un panel del Service'],
+          answer: 0,
+          explain: 'Las medidas responden al contexto de filtro del informe. Las columnas calculadas tienen un valor fijo por fila.',
+        },
+        {
+          kind: 'fill',
+          prompt: 'Completa la medida que suma la columna Monto de la tabla Ventas.',
+          text: 'Ventas Totales = ___ ( Ventas[Monto] )',
+          answers: ['SUM'],
+          distractors: ['COUNTROWS', 'RELATED', 'FILTER'],
+          code: true,
+          explain: 'SUM suma una columna numérica. COUNTROWS cuenta filas de una tabla.',
+        },
+        {
+          kind: 'concept',
+          title: 'CALCULATE y el contexto de filtro',
+          body: 'Cada valor de un visual se calcula con un **contexto de filtro** (por ejemplo: año 2026 y tienda Centro). **CALCULATE** evalúa una expresión **modificando** ese contexto. Es la función más importante de DAX.\n\n**DIVIDE** hace divisiones seguras: si el denominador es cero devuelve BLANK (o el valor alterno que indiques) en lugar de un error.',
+          code: {
+            lang: 'dax',
+            text: 'Ventas Guatemala =\nCALCULATE ( [Ventas Totales], Clientes[Ciudad] = "Guatemala" )\n\nMargen % = DIVIDE ( [Ganancia], [Ventas Totales] )',
+          },
+        },
+        {
+          kind: 'choice',
+          prompt: '¿Qué hace `CALCULATE`?',
+          options: [
+            'Evalúa una expresión cambiando el contexto de filtro',
+            'Crea una relación entre dos tablas',
+            'Convierte texto en número',
+            'Ordena una tabla de mayor a menor',
+          ],
+          answer: 0,
+          explain: 'CALCULATE(expresión, filtros…) aplica, quita o reemplaza filtros antes de calcular.',
+        },
+        {
+          kind: 'concept',
+          title: 'Inteligencia de tiempo',
+          body: 'Con una tabla de calendario marcada como tabla de fechas puedes comparar periodos fácilmente:',
+          code: {
+            lang: 'dax',
+            text: "Ventas YTD = TOTALYTD ( [Ventas Totales], 'Calendario'[Fecha] )\n\nVentas Año Anterior =\nCALCULATE ( [Ventas Totales], SAMEPERIODLASTYEAR ( 'Calendario'[Fecha] ) )",
+          },
+        },
+        {
+          kind: 'truefalse',
+          statement: '`DIVIDE([A], [B])` provoca un error cuando B es cero.',
+          answer: false,
+          explain: 'DIVIDE devuelve BLANK (o el tercer argumento opcional) cuando el denominador es cero. Por eso se prefiere al operador /.',
+        },
+        {
+          kind: 'match',
+          prompt: 'Une cada función DAX con lo que hace.',
+          pairs: [
+            ['SUM', 'Suma una columna'],
+            ['DIVIDE', 'División segura'],
+            ['CALCULATE', 'Cambia el contexto de filtro'],
+            ['SAMEPERIODLASTYEAR', 'Mismo periodo del año anterior'],
+          ],
+          explain: 'Con estas funciones ya puedes construir la mayoría de los KPI de un informe comercial.',
+        },
+      ],
+    },
+  ],
+}

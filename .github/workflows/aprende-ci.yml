@@ -1,0 +1,45 @@
+name: Aprende CI
+
+on:
+  push:
+    paths:
+      - 'aprende/**'
+      - '.github/workflows/aprende-ci.yml'
+  pull_request:
+    paths:
+      - 'aprende/**'
+      - '.github/workflows/aprende-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aprende-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: aprende
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: aprende/package-lock.json
+
+      - run: npm ci
+
+      - name: Revisar tipos
+        run: npm run typecheck
+
+      - name: Pruebas (contenido, lógica y backend con Postgres en memoria)
+        run: npm test
+
+      - name: Compilar
+        run: npm run build

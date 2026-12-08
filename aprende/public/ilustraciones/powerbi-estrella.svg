@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+  <rect width="480" height="340" fill="#ffffff"/>
+  <g stroke="#9ca3af" stroke-width="2.5">
+    <line x1="130" y1="78" x2="200" y2="130"/>
+    <line x1="350" y1="78" x2="280" y2="130"/>
+    <line x1="130" y1="262" x2="200" y2="210"/>
+    <line x1="350" y1="262" x2="280" y2="210"/>
+  </g>
+  <g font-size="15" font-weight="700" fill="#6b7280">
+    <text x="138" y="98">1</text><text x="186" y="124">*</text>
+    <text x="334" y="98">1</text><text x="286" y="124">*</text>
+    <text x="138" y="252">1</text><text x="186" y="226">*</text>
+    <text x="334" y="252">1</text><text x="286" y="226">*</text>
+  </g>
+  <rect x="160" y="110" width="160" height="120" rx="14" fill="#d97706"/>
+  <text x="240" y="136" text-anchor="middle" font-size="17" font-weight="800" fill="#ffffff">Ventas</text>
+  <text x="240" y="154" text-anchor="middle" font-size="12" fill="#fef3c7">TABLA DE HECHOS</text>
+  <g font-size="13" fill="#ffffff" text-anchor="middle">
+    <text x="240" y="178">FechaID · ProductoID</text>
+    <text x="240" y="196">ClienteID · TiendaID</text>
+    <text x="240" y="216" font-weight="700">Cantidad · Monto</text>
+  </g>
+  <g font-size="13" text-anchor="middle">
+    <rect x="16" y="20" width="140" height="64" rx="12" fill="#fffbeb" stroke="#fbbf24" stroke-width="2"/>
+    <text x="86" y="44" font-size="16" font-weight="700" fill="#78350f">Calendario</text>
+    <text x="86" y="66" fill="#92400e">Fecha · Mes · Año</text>
+    <rect x="324" y="20" width="140" height="64" rx="12" fill="#fffbeb" stroke="#fbbf24" stroke-width="2"/>
+    <text x="394" y="44" font-size="16" font-weight="700" fill="#78350f">Producto</text>
+    <text x="394" y="66" fill="#92400e">Nombre · Categoría</text>
+    <rect x="16" y="256" width="140" height="64" rx="12" fill="#fffbeb" stroke="#fbbf24" stroke-width="2"/>
+    <text x="86" y="280" font-size="16" font-weight="700" fill="#78350f">Cliente</text>
+    <text x="86" y="302" fill="#92400e">Nombre · Ciudad</text>
+    <rect x="324" y="256" width="140" height="64" rx="12" fill="#fffbeb" stroke="#fbbf24" stroke-width="2"/>
+    <text x="394" y="280" font-size="16" font-weight="700" fill="#78350f">Tienda</text>
+    <text x="394" y="302" fill="#92400e">Nombre · Región</text>
+  </g>
+  <text x="240" y="276" text-anchor="middle" font-size="12" fill="#6b7280">DIMENSIONES</text>
+  <text x="240" y="60" text-anchor="middle" font-size="12" fill="#6b7280">DIMENSIONES</text>
+</svg>

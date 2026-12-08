@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 330" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+  <rect width="480" height="330" fill="#ffffff"/>
+  <rect x="14" y="16" width="200" height="298" rx="16" fill="#eef2ff" stroke="#a5b4fc" stroke-width="2"/>
+  <text x="114" y="42" text-anchor="middle" font-size="16" font-weight="800" fill="#312e81">Host</text>
+  <text x="114" y="60" text-anchor="middle" font-size="12" fill="#4338ca">la app de IA</text>
+  <rect x="44" y="72" width="140" height="44" rx="22" fill="#4f46e5"/>
+  <text x="114" y="100" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Claude</text>
+  <g font-size="14" font-weight="700" text-anchor="middle" fill="#312e81">
+    <rect x="34" y="136" width="160" height="42" rx="10" fill="#ffffff" stroke="#818cf8" stroke-width="2"/><text x="114" y="162">Cliente MCP</text>
+    <rect x="34" y="196" width="160" height="42" rx="10" fill="#ffffff" stroke="#818cf8" stroke-width="2"/><text x="114" y="222">Cliente MCP</text>
+    <rect x="34" y="256" width="160" height="42" rx="10" fill="#ffffff" stroke="#818cf8" stroke-width="2"/><text x="114" y="282">Cliente MCP</text>
+  </g>
+  <g stroke="#a5b4fc" stroke-width="2"><line x1="114" y1="118" x2="114" y2="134"/></g>
+  <g stroke="#4f46e5" stroke-width="2.5">
+    <line x1="196" y1="157" x2="300" y2="96"/>
+    <line x1="196" y1="217" x2="300" y2="190"/>
+    <line x1="196" y1="277" x2="300" y2="284"/>
+  </g>
+  <g font-size="12" font-weight="700" fill="#4f46e5">
+    <rect x="224" y="112" width="44" height="20" rx="10" fill="#e0e7ff"/><text x="246" y="126" text-anchor="middle">stdio</text>
+    <rect x="224" y="190" width="44" height="20" rx="10" fill="#e0e7ff"/><text x="246" y="204" text-anchor="middle">stdio</text>
+    <rect x="224" y="270" width="44" height="20" rx="10" fill="#e0e7ff"/><text x="246" y="284" text-anchor="middle">HTTP</text>
+  </g>
+  <g text-anchor="middle">
+    <rect x="300" y="66" width="166" height="62" rx="12" fill="#4f46e5"/>
+    <text x="383" y="92" font-size="14" font-weight="800" fill="#ffffff">Servidor MCP</text>
+    <text x="383" y="112" font-size="13" fill="#e0e7ff">Archivos locales</text>
+    <rect x="300" y="160" width="166" height="62" rx="12" fill="#4f46e5"/>
+    <text x="383" y="186" font-size="14" font-weight="800" fill="#ffffff">Servidor MCP</text>
+    <text x="383" y="206" font-size="13" fill="#e0e7ff">Base de datos</text>
+    <rect x="300" y="254" width="166" height="62" rx="12" fill="#312e81"/>
+    <text x="383" y="280" font-size="14" font-weight="800" fill="#ffffff">Servidor MCP</text>
+    <text x="383" y="300" font-size="13" fill="#e0e7ff">GitHub (remoto)</text>
+  </g>
+  <text x="383" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#6b7280">TU EQUIPO Y LA NUBE</text>
+</svg>
