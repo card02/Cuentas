@@ -37,13 +37,15 @@ export async function getCatalog(userId: string) {
     db
       .select({ id: lessons.id, topicSlug: lessons.topicSlug, sort: lessons.sort, title: lessons.title })
       .from(lessons)
+      .where(eq(lessons.published, true))
       .orderBy(asc(lessons.topicSlug), asc(lessons.sort)),
     completedLessonIds(userId),
   ])
   const byTopic = new Map<string, typeof lessonRows>()
   for (const l of lessonRows) byTopic.set(l.topicSlug, [...(byTopic.get(l.topicSlug) ?? []), l])
 
-  const topicsWithProgress = topicRows.map((t) => {
+  // Un tema sin lecciones publicadas (p. ej. recién creado en el editor) todavía no se muestra.
+  const topicsWithProgress = topicRows.filter((t) => byTopic.has(t.slug)).map((t) => {
     const ls = byTopic.get(t.slug) ?? []
     const completedCount = ls.filter((l) => done.has(l.id)).length
     const next = ls.find((l) => !done.has(l.id)) ?? null
@@ -84,7 +86,11 @@ export async function getTopicPath(slug: string, userId: string) {
   const [topic] = await db.select().from(topics).where(and(eq(topics.slug, slug), eq(topics.published, true)))
   if (!topic) return null
   const [lessonRows, done, stepCounts] = await Promise.all([
-    db.select().from(lessons).where(eq(lessons.topicSlug, slug)).orderBy(asc(lessons.sort)),
+    db
+      .select()
+      .from(lessons)
+      .where(and(eq(lessons.topicSlug, slug), eq(lessons.published, true)))
+      .orderBy(asc(lessons.sort)),
     completedLessonIds(userId),
     db
       .select({ lessonId: lessonSteps.lessonId, exercises: sql<number>`count(*) filter (where ${lessonSteps.kind} <> 'concept')`.mapWith(Number) })
@@ -114,7 +120,7 @@ export type PlayableStep = { id: string; kind: StepData['kind']; data: StepData 
 export async function getLessonForPlay(lessonId: string, userId: string) {
   const db = await getDb()
   const [lesson] = await db.select().from(lessons).where(eq(lessons.id, lessonId))
-  if (!lesson) return null
+  if (!lesson?.published) return null
   const path = await getTopicPath(lesson.topicSlug, userId)
   if (!path) return null
   const idx = path.lessons.findIndex((l) => l.id === lessonId)
@@ -152,7 +158,7 @@ export async function getGlossary() {
     .from(lessonSteps)
     .innerJoin(lessons, eq(lessons.id, lessonSteps.lessonId))
     .innerJoin(topics, eq(topics.slug, lessons.topicSlug))
-    .where(and(eq(lessonSteps.kind, 'concept'), eq(topics.published, true)))
+    .where(and(eq(lessonSteps.kind, 'concept'), eq(lessons.published, true), eq(topics.published, true)))
     .orderBy(asc(topics.sort), asc(lessons.sort), asc(lessonSteps.sort))
   return rows.map((r) => ({ ...r, data: r.data as ConceptStep }))
 }
@@ -163,3 +169,38 @@ export async function lessonsExist(ids: string[]) {
   const rows = await db.select({ id: lessons.id }).from(lessons).where(inArray(lessons.id, ids))
   return new Set(rows.map((r) => r.id))
 }
+
+/**
+ * Un tema completo para usarlo sin conexión: todas sus lecciones publicadas con sus pasos
+ * y el estado de cada una (la app respeta el orden de desbloqueo también sin internet).
+ */
+export async function getTopicForOffline(slug: string, userId: string) {
+  const path = await getTopicPath(slug, userId)
+  if (!path) return null
+  const db = await getDb()
+  const ids = path.lessons.map((l) => l.id)
+  const steps = ids.length
+    ? await db
+        .select({ id: lessonSteps.id, lessonId: lessonSteps.lessonId, data: lessonSteps.data })
+        .from(lessonSteps)
+        .where(inArray(lessonSteps.lessonId, ids))
+        .orderBy(asc(lessonSteps.lessonId), asc(lessonSteps.sort))
+    : []
+  const byLesson = new Map<string, { id: string; data: StepData }[]>()
+  for (const s of steps) byLesson.set(s.lessonId, [...(byLesson.get(s.lessonId) ?? []), { id: s.id, data: s.data as StepData }])
+  const { topic } = path
+  return {
+    topic: { slug: topic.slug, title: topic.title, tagline: topic.tagline, icon: topic.icon, color: topic.color },
+    lessons: path.lessons.map((l) => ({
+      id: l.id,
+      title: l.title,
+      summary: l.summary,
+      xp: l.xp,
+      minutes: l.minutes,
+      status: l.status,
+      steps: byLesson.get(l.id) ?? [],
+    })),
+  }
+}
+
+export type OfflineTopic = NonNullable<Awaited<ReturnType<typeof getTopicForOffline>>>

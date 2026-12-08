@@ -24,6 +24,20 @@ export type PlayerStep = {
 
 export type PlayerResult = CompletionResult | ReviewResult
 
+/**
+ * Final "local": la lección termina sin pedirle nada al servidor (vista previa del editor
+ * o práctica sin conexión). `save` guarda las respuestas donde haga falta (p. ej. una cola).
+ */
+export type LocalFinish = {
+  title: string
+  note: string
+  backHref: string
+  backLabel: string
+  /** Si se da, "volver" y "salir" no navegan: llaman a esta función (página sin conexión). */
+  onBack?: () => void
+  save?: (payload: { answers: Record<string, unknown>; durationSec: number }) => Promise<void>
+}
+
 const PRAISE = ['¡Correcto!', '¡Excelente!', '¡Muy bien!', '¡Así se hace!', '¡Perfecto!']
 
 const TEXTS = {
@@ -40,15 +54,18 @@ export function LessonPlayer({
   exitHref,
   topicSlug,
   empty,
+  local,
 }: {
   kind: 'lesson' | 'review'
   steps: PlayerStep[]
   color: string
-  submitUrl: string
+  /** A dónde se envían las respuestas al terminar (no se usa con `local`). */
+  submitUrl?: string
   exitHref: string
   topicSlug?: string
   /** Qué mostrar si la sesión no trae pasos (p. ej. no hay repasos pendientes). */
   empty?: React.ReactNode
+  local?: LocalFinish
 }) {
   const router = useRouter()
   // La sesión queda fija al montarse: el router.refresh() posterior al guardado puede traer
@@ -64,6 +81,7 @@ export function LessonPlayer({
   const firstAnswers = useRef<Record<string, unknown>>({})
   const startedAt = useRef(Date.now())
   const [result, setResult] = useState<PlayerResult | null>(null)
+  const [localResult, setLocalResult] = useState<{ correct: number; total: number } | null>(null)
   const [duration, setDuration] = useState(0)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -80,7 +98,19 @@ export function LessonPlayer({
     setSubmitting(true)
     setSubmitError(null)
     try {
-      const r = await api<PlayerResult>(submitUrl, { body: { answers: firstAnswers.current, durationSec } })
+      if (local) {
+        await local.save?.({ answers: firstAnswers.current, durationSec })
+        let correct = 0
+        let total = 0
+        for (const s of steps) {
+          if (!isExercise(s.data)) continue
+          total++
+          if (gradeStep(s.data, firstAnswers.current[s.id])) correct++
+        }
+        setLocalResult({ correct, total })
+        return
+      }
+      const r = await api<PlayerResult>(submitUrl!, { body: { answers: firstAnswers.current, durationSec } })
       setResult(r)
       router.refresh()
     } catch (err) {
@@ -88,7 +118,7 @@ export function LessonPlayer({
     } finally {
       setSubmitting(false)
     }
-  }, [submitUrl, router])
+  }, [submitUrl, router, local, steps])
 
   const advance = useCallback(
     (requeue: boolean) => {
@@ -156,11 +186,15 @@ export function LessonPlayer({
     firstAnswers.current = {}
     startedAt.current = Date.now()
     setResult(null)
+    setLocalResult(null)
     window.scrollTo({ top: 0 })
   }
 
   if (result) {
     return <Completion result={result} durationSec={duration} color={color} topicSlug={topicSlug} onRetry={restart} />
+  }
+  if (localResult && local) {
+    return <LocalCompletion local={local} {...localResult} color={color} onRetry={restart} />
   }
   if (!step) return <>{empty}</>
 
@@ -260,12 +294,55 @@ export function LessonPlayer({
             <DialogClose asChild>
               <Button size="lg">Seguir aprendiendo</Button>
             </DialogClose>
-            <Button variant="ghost" className="text-danger" onClick={() => router.push(exitHref)}>
+            <Button variant="ghost" className="text-danger" onClick={() => (local?.onBack ? local.onBack() : router.push(exitHref))}>
               Salir
             </Button>
           </div>
         </DialogContent>
       </Dialog>
     </div>
+  )
+}
+
+function LocalCompletion({
+  local,
+  correct,
+  total,
+  color,
+  onRetry,
+}: {
+  local: LocalFinish
+  correct: number
+  total: number
+  color: string
+  onRetry: () => void
+}) {
+  return (
+    <main className="pt-safe pb-safe mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-6 px-6 text-center">
+      <span className="grid size-24 place-items-center rounded-full text-white" style={{ backgroundColor: color }}>
+        <CircleCheck className="size-12" />
+      </span>
+      <div className="grid gap-2">
+        <h1 className="text-3xl font-black">{local.title}</h1>
+        <p className="text-lg font-bold">
+          {total ? `${correct} de ${total} ejercicios correctos al primer intento` : 'Lección sin ejercicios'}
+        </p>
+        <p className="text-muted-foreground">{local.note}</p>
+      </div>
+      <div className="grid w-full gap-3">
+        {local.onBack ? (
+          <Button size="lg" onClick={local.onBack}>
+            {local.backLabel}
+          </Button>
+        ) : (
+          <Button asChild size="lg">
+            <a href={local.backHref}>{local.backLabel}</a>
+          </Button>
+        )}
+        <Button variant="outline" size="lg" onClick={onRetry}>
+          Repetir
+        </Button>
+      </div>
+    </main>
   )
 }

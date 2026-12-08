@@ -26,7 +26,7 @@ export async function createSession(userId: string, userAgent?: string | null) {
   return { token, expiresAt }
 }
 
-export type SessionUser = Omit<User, 'passwordHash' | 'avatar'>
+export type SessionUser = Omit<User, 'passwordHash' | 'avatar' | 'lastReminderOn'>
 
 /** Busca la sesión del token. Si le quedan pocos días, la extiende (sesión deslizante). */
 export async function validateSessionToken(token: string) {
@@ -41,10 +41,13 @@ export async function validateSessionToken(token: string) {
         username: users.username,
         displayName: users.displayName,
         bio: users.bio,
+        role: users.role,
+        emailVerifiedAt: users.emailVerifiedAt,
         avatarMime: users.avatarMime,
         avatarUpdatedAt: users.avatarUpdatedAt,
         dailyGoalXp: users.dailyGoalXp,
         timezone: users.timezone,
+        reminderHour: users.reminderHour,
         createdAt: users.createdAt,
         updatedAt: users.updatedAt,
       },
@@ -66,6 +69,11 @@ export async function validateSessionToken(token: string) {
 export async function deleteSession(token: string) {
   const db = await getDb()
   await db.delete(sessions).where(eq(sessions.id, hashToken(token)))
+}
+
+export async function deleteAllSessions(userId: string) {
+  const db = await getDb()
+  await db.delete(sessions).where(eq(sessions.userId, userId))
 }
 
 export async function deleteOtherSessions(userId: string, keepToken?: string) {

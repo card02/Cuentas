@@ -7,11 +7,15 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Field, Input } from '@/components/ui/input'
 import { ApiError, api } from '@/lib/api-client'
+import { GOOGLE_ERRORS, GoogleButton, OrDivider } from './google-button'
 import { PasswordInput } from './password-input'
 
-export function LoginForm() {
+export function LoginForm({ google, errorCode }: { google: boolean; errorCode?: string }) {
   const router = useRouter()
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [errors, setErrors] = useState<Record<string, string>>((): Record<string, string> => {
+    if (!errorCode) return {}
+    return { form: GOOGLE_ERRORS[errorCode] ?? GOOGLE_ERRORS.google ?? 'No pudimos iniciar sesión.' }
+  })
   const [pending, setPending] = useState(false)
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -57,10 +61,19 @@ export function LoginForm() {
       <Field label="Contraseña" htmlFor="password" error={errors.password}>
         <PasswordInput id="password" name="password" autoComplete="current-password" required aria-invalid={!!errors.password} />
       </Field>
+      <Link href="/olvide" className="-mt-2 justify-self-end text-sm font-extrabold text-primary hover:underline">
+        ¿Olvidaste tu contraseña?
+      </Link>
       <Button type="submit" size="lg" disabled={pending} className="mt-2 w-full">
         {pending && <LoaderCircle className="animate-spin" />}
         Iniciar sesión
       </Button>
+      {google && (
+        <>
+          <OrDivider />
+          <GoogleButton />
+        </>
+      )}
       <p className="text-center text-muted-foreground">
         ¿No tienes cuenta?{' '}
         <Link href="/registro" className="font-extrabold text-primary hover:underline">

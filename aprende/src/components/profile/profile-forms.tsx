@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import { GoogleButton } from '@/components/auth/google-button'
 import { PasswordInput } from '@/components/auth/password-input'
 import { Button } from '@/components/ui/button'
 import { Field, Input, Textarea } from '@/components/ui/input'
@@ -157,7 +158,8 @@ export function Preferences({ user }: { user: ProfileUser }) {
   )
 }
 
-export function PasswordForm() {
+export function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
+  const router = useRouter()
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [pending, setPending] = useState(false)
 
@@ -168,9 +170,12 @@ export function PasswordForm() {
     setPending(true)
     setErrors({})
     try {
-      await api('/api/me/password', { body: { currentPassword: f.get('currentPassword'), newPassword: f.get('newPassword') } })
-      toast.success('Contraseña actualizada. Cerramos tus otras sesiones.')
+      await api('/api/me/password', {
+        body: { currentPassword: hasPassword ? f.get('currentPassword') : undefined, newPassword: f.get('newPassword') },
+      })
+      toast.success(hasPassword ? 'Contraseña actualizada. Cerramos tus otras sesiones.' : 'Contraseña creada. Ya puedes entrar con ella.')
       form.reset()
+      if (!hasPassword) router.refresh()
     } catch (err) {
       const e = err as ApiError
       setErrors(e.fields)
@@ -182,16 +187,64 @@ export function PasswordForm() {
 
   return (
     <form method="post" onSubmit={onSubmit} className="grid gap-4" noValidate>
-      <Field label="Contraseña actual" htmlFor="currentPassword" error={errors.currentPassword}>
-        <PasswordInput id="currentPassword" name="currentPassword" autoComplete="current-password" required />
-      </Field>
+      {hasPassword ? (
+        <Field label="Contraseña actual" htmlFor="currentPassword" error={errors.currentPassword}>
+          <PasswordInput id="currentPassword" name="currentPassword" autoComplete="current-password" required />
+        </Field>
+      ) : (
+        <p className="rounded-2xl bg-muted p-3 text-sm font-semibold text-muted-foreground">
+          Entras con Google. Crea una contraseña si también quieres entrar con tu correo o usuario.
+        </p>
+      )}
       <Field label="Nueva contraseña" htmlFor="newPassword" error={errors.newPassword} hint="Mínimo 8 caracteres.">
         <PasswordInput id="newPassword" name="newPassword" autoComplete="new-password" minLength={8} required />
       </Field>
       <Button type="submit" variant="outline" disabled={pending} className="w-full sm:w-auto sm:justify-self-start">
-        {pending && <LoaderCircle className="animate-spin" />} Cambiar contraseña
+        {pending && <LoaderCircle className="animate-spin" />} {hasPassword ? 'Cambiar contraseña' : 'Crear contraseña'}
       </Button>
     </form>
+  )
+}
+
+export function GoogleConnection({ connected, canDisconnect }: { connected: boolean; canDisconnect: boolean }) {
+  const router = useRouter()
+  const [pending, setPending] = useState(false)
+
+  async function disconnect() {
+    setPending(true)
+    try {
+      await api('/api/me/google', { method: 'DELETE' })
+      toast.success('Desconectamos tu cuenta de Google.')
+      router.refresh()
+    } catch (err) {
+      toast.error((err as ApiError).message)
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 p-3" data-testid="google-connection">
+      <div className="min-w-0">
+        <p className="font-extrabold">Google</p>
+        <p className="text-sm font-semibold text-muted-foreground">
+          {connected ? 'Conectada: puedes entrar con un toque.' : 'Entra con tu cuenta de Google sin escribir contraseña.'}
+        </p>
+      </div>
+      {connected ? (
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={pending || !canDisconnect}
+          title={canDisconnect ? undefined : 'Crea una contraseña antes de desconectar Google'}
+          onClick={() => void disconnect()}
+        >
+          {pending && <LoaderCircle className="animate-spin" />} Desconectar
+        </Button>
+      ) : (
+        <GoogleButton label="Conectar" link className="h-10 w-auto px-4 text-sm" />
+      )}
+    </div>
   )
 }
 

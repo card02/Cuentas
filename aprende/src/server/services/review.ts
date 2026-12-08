@@ -64,7 +64,9 @@ export async function getReviewSummary(userId: string) {
     })
     .from(stepReviews)
     .innerJoin(lessonSteps, eq(lessonSteps.id, stepReviews.stepId))
-    .where(eq(stepReviews.userId, userId))
+    .innerJoin(lessons, eq(lessons.id, lessonSteps.lessonId))
+    .innerJoin(topics, eq(topics.slug, lessons.topicSlug))
+    .where(and(eq(stepReviews.userId, userId), eq(lessons.published, true), eq(topics.published, true)))
   return { total: row?.total ?? 0, due: row?.due ?? 0, mistakes: row?.mistakes ?? 0 }
 }
 
@@ -95,16 +97,18 @@ export async function getReviewSession(userId: string, opts: { extra?: boolean }
     .innerJoin(lessonSteps, eq(lessonSteps.id, stepReviews.stepId))
     .innerJoin(lessons, eq(lessons.id, lessonSteps.lessonId))
     .innerJoin(topics, eq(topics.slug, lessons.topicSlug))
+  // Solo ejercicios de lecciones y temas publicados (los borradores del editor no se repasan).
+  const visible = and(eq(lessons.published, true), eq(topics.published, true))
   const now = new Date()
   let rows = await base
-    .where(and(eq(stepReviews.userId, userId), lte(stepReviews.dueAt, now)))
+    .where(and(eq(stepReviews.userId, userId), lte(stepReviews.dueAt, now), visible))
     .orderBy(asc(stepReviews.box), asc(stepReviews.dueAt))
     .limit(REVIEW_SESSION_SIZE)
   let mode: 'due' | 'extra' = 'due'
   if (rows.length === 0 && opts.extra) {
     mode = 'extra'
     rows = await base
-      .where(eq(stepReviews.userId, userId))
+      .where(and(eq(stepReviews.userId, userId), visible))
       .orderBy(asc(stepReviews.lastSeenAt))
       .limit(REVIEW_SESSION_SIZE)
   }

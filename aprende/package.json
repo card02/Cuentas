@@ -18,6 +18,8 @@
     "db:generate": "drizzle-kit generate",
     "db:setup": "tsx scripts/db-setup.ts",
     "db:studio": "drizzle-kit studio",
+    "admin": "tsx scripts/admin.ts",
+    "vapid": "tsx scripts/vapid.ts",
     "e2e": "playwright test"
   },
   "dependencies": {
@@ -38,6 +40,7 @@
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
+    "web-push": "^3.6.7",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -48,6 +51,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/web-push": "^3.6.4",
     "drizzle-kit": "^0.31.11",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",

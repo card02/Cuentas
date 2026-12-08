@@ -1,9 +1,10 @@
-import { CalendarDays, Flame, Gem, GraduationCap, Mail, Trophy } from 'lucide-react'
+import { CalendarDays, Flame, Gem, GraduationCap, Mail, PencilRuler, Trophy } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { AchievementGrid } from '@/components/achievements'
 import { AvatarUploader } from '@/components/profile/avatar-uploader'
-import { LogoutButton, PasswordForm, Preferences, ProfileForm } from '@/components/profile/profile-forms'
+import { GoogleConnection, LogoutButton, PasswordForm, Preferences, ProfileForm } from '@/components/profile/profile-forms'
+import { Reminders } from '@/components/profile/reminders'
 import { TopicIcon } from '@/components/topic-icon'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
@@ -12,18 +13,32 @@ import { requireUser } from '@/server/auth/current'
 import { getStatsFor } from '@/server/queries'
 import { listAchievements } from '@/server/services/achievements'
 import { getTopicProgress } from '@/server/services/stats'
-import { getUser } from '@/server/services/users'
+import { googleEnabled } from '@/server/auth/google'
+import { pushConfigured, vapidPublicKey } from '@/server/services/reminders'
+import { getAccountSecurity, getUser, isAdmin } from '@/server/services/users'
 
 export const metadata: Metadata = { title: 'Mi perfil' }
 
-export default async function ProfilePage() {
+const GOOGLE_MESSAGES: Record<string, { ok: boolean; text: string }> = {
+  conectada: { ok: true, text: 'Listo: tu cuenta de Google quedó conectada.' },
+  'no-configurado': { ok: false, text: 'El inicio con Google todavía no está configurado en este servidor.' },
+  'google-en-otra-cuenta': { ok: false, text: 'Esa cuenta de Google ya está conectada a otro usuario.' },
+  'ya-conectada': { ok: false, text: 'Ya tienes una cuenta de Google conectada.' },
+  'google-cancelado': { ok: false, text: 'Cancelaste la conexión con Google.' },
+}
+
+export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
   const session = await requireUser()
-  const [user, stats, topics, achievements] = await Promise.all([
+  const { google: googleStatus } = await searchParams
+  const [user, stats, topics, achievements, security] = await Promise.all([
     getUser(session.id),
     getStatsFor(session.id, session.timezone, session.dailyGoalXp),
     getTopicProgress(session.id),
     listAchievements(session),
+    getAccountSecurity(session.id),
   ])
+  const googleMessage = googleStatus ? (GOOGLE_MESSAGES[googleStatus] ?? { ok: false, text: 'No se pudo conectar con Google. Intenta de nuevo.' }) : null
+  const showGoogle = googleEnabled() || security.google
   const unlockedCount = achievements.filter((a) => a.unlockedAt).length
   const since = new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric', timeZone: user.timezone }).format(user.createdAt)
 
@@ -123,15 +138,53 @@ export default async function ProfilePage() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card id="recordatorios" className="scroll-mt-24">
         <CardHeader>
-          <CardTitle>Seguridad</CardTitle>
-          <CardDescription>Al cambiar la contraseña se cierran tus otras sesiones.</CardDescription>
+          <CardTitle>Recordatorios</CardTitle>
+          <CardDescription>Una notificación al día para no perder la racha.</CardDescription>
         </CardHeader>
         <CardContent>
-          <PasswordForm />
+          <Reminders hour={user.reminderHour} configured={pushConfigured()} publicKey={vapidPublicKey()} timezone={user.timezone} />
         </CardContent>
       </Card>
+
+      <Card id="seguridad" className="scroll-mt-24">
+        <CardHeader>
+          <CardTitle>Seguridad</CardTitle>
+          <CardDescription>
+            {security.hasPassword ? 'Al cambiar la contraseña se cierran tus otras sesiones.' : 'Tu cuenta todavía no tiene contraseña.'}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-5">
+          {googleMessage && (
+            <p
+              role="status"
+              className={
+                googleMessage.ok
+                  ? 'rounded-2xl bg-success-soft p-3 text-center font-bold text-success-strong'
+                  : 'rounded-2xl bg-danger-soft p-3 text-center font-bold text-danger-strong'
+              }
+            >
+              {googleMessage.text}
+            </p>
+          )}
+          {showGoogle && <GoogleConnection connected={security.google} canDisconnect={security.hasPassword} />}
+          <PasswordForm hasPassword={security.hasPassword} />
+        </CardContent>
+      </Card>
+
+      {isAdmin(session) && (
+        <Link
+          href="/admin"
+          className="press flex items-center justify-between rounded-3xl border-2 bg-card p-4 font-extrabold hover:bg-muted"
+          data-testid="admin-link"
+        >
+          <span className="inline-flex items-center gap-2">
+            <PencilRuler className="size-5 text-primary" /> Editor de contenido
+          </span>
+          <span aria-hidden>→</span>
+        </Link>
+      )}
 
       <LogoutButton />
     </div>

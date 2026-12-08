@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 
-const LANG_LABEL: Record<string, string> = {
+export const LANG_LABEL: Record<string, string> = {
   sql: 'SQL',
   dax: 'DAX',
   m: 'Power Query (M)',

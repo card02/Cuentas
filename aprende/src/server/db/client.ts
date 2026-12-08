@@ -81,3 +81,10 @@ export function getDb(): Promise<Db> {
 export function setDbForTests(handle: Handle) {
   globalForDb.__aprendeDb = Promise.resolve(handle)
 }
+
+/** Cierra la conexión global (scripts de línea de comandos). */
+export async function closeDb() {
+  const pending = globalForDb.__aprendeDb
+  globalForDb.__aprendeDb = undefined
+  if (pending) await (await pending).close()
+}

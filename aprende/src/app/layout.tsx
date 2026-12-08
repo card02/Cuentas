@@ -2,6 +2,7 @@ import '@fontsource-variable/nunito'
 import './globals.css'
 import type { Metadata, Viewport } from 'next'
 import { Providers } from '@/components/providers'
+import { Pwa } from '@/components/pwa'
 
 export const metadata: Metadata = {
   title: { default: 'Aprende', template: '%s · Aprende' },
@@ -25,7 +26,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" suppressHydrationWarning>
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <Pwa />
+        </Providers>
       </body>
     </html>
   )

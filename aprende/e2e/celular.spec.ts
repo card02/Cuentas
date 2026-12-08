@@ -6,7 +6,7 @@ test.describe('pantalla de 320 px', () => {
 
   test('ninguna página se desborda a lo ancho', async ({ page }) => {
     await register(page)
-    for (const path of ['/aprende', '/aprende/sql', '/aprende/modelado', '/practicar', '/glosario', '/perfil', '/repaso']) {
+    for (const path of ['/aprende', '/aprende/sql', '/aprende/modelado', '/practicar', '/glosario', '/perfil', '/repaso', '/sin-conexion']) {
       await page.goto(path)
       await page.waitForLoadState('networkidle')
       expect(await horizontalOverflow(page), path).toBeLessThanOrEqual(0)
@@ -18,6 +18,13 @@ test.describe('pantalla de 320 px', () => {
     await page.getByRole('button', { name: 'Ejecutar' }).click()
     await expect(page.getByRole('table').first()).toBeVisible()
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0)
+  })
+
+  test('las pantallas sin sesión tampoco se desbordan', async ({ page }) => {
+    for (const path of ['/login', '/registro', '/olvide', '/restablecer?token=x'.padEnd(40, 'x')]) {
+      await page.goto(path)
+      expect(await horizontalOverflow(page), path).toBeLessThanOrEqual(0)
+    }
   })
 })
 

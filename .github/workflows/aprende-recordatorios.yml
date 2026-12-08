@@ -1,0 +1,28 @@
+# Llama cada hora al endpoint que manda los recordatorios de racha de Aprende.
+# Se queda inactivo hasta que configures en el repositorio (Settings → Secrets and variables → Actions):
+#   - variable APRENDE_URL: la dirección pública de la app, p. ej. https://aprende.vercel.app
+#   - secreto APRENDE_CRON_SECRET: el mismo valor que CRON_SECRET en el servidor
+# (GitHub solo corre los workflows programados desde la rama principal.)
+name: Aprende · recordatorios
+
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  enviar:
+    if: ${{ vars.APRENDE_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Llamar al cron de recordatorios
+        env:
+          APP_URL: ${{ vars.APRENDE_URL }}
+          CRON_SECRET: ${{ secrets.APRENDE_CRON_SECRET }}
+        run: |
+          curl --fail-with-body -sS --max-time 60 -X POST \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${APP_URL%/}/api/cron/recordatorios"

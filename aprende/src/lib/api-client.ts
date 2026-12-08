@@ -11,17 +11,20 @@ export class ApiError extends Error {
 
 export async function api<T = unknown>(
   path: string,
-  opts: { method?: string; body?: unknown; raw?: Blob; contentType?: string } = {},
+  opts: { method?: string; body?: unknown; raw?: Blob; contentType?: string; headers?: Record<string, string> } = {},
 ): Promise<T> {
   let res: Response
   try {
     res = await fetch(path, {
       method: opts.method ?? (opts.body !== undefined || opts.raw ? 'POST' : 'GET'),
-      headers: opts.raw
-        ? { 'Content-Type': opts.contentType ?? opts.raw.type }
-        : opts.body !== undefined
-          ? { 'Content-Type': 'application/json' }
-          : undefined,
+      headers: {
+        ...opts.headers,
+        ...(opts.raw
+          ? { 'Content-Type': opts.contentType ?? opts.raw.type }
+          : opts.body !== undefined
+            ? { 'Content-Type': 'application/json' }
+            : {}),
+      },
       body: opts.raw ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
       credentials: 'same-origin',
     })

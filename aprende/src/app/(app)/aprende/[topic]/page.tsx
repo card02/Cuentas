@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { LessonPath } from '@/components/learn/lesson-path'
+import { DownloadTopic } from '@/components/offline/download-topic'
 import { TopicIcon } from '@/components/topic-icon'
 import { Progress } from '@/components/ui/progress'
 import { requireUser } from '@/server/auth/current'
@@ -64,6 +65,8 @@ export default async function TopicPage({ params }: Props) {
           <ArrowRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
         </Link>
       )}
+
+      {lessons.length > 0 && <DownloadTopic slug={topic.slug} userId={user.id} />}
 
       <LessonPath lessons={lessons} color={topic.color} />
 

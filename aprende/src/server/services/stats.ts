@@ -57,7 +57,7 @@ export async function getTopicProgress(userId: string) {
       done: sql<number>`count(${lessonProgress.lessonId})`.mapWith(Number),
     })
     .from(topics)
-    .leftJoin(lessons, eq(lessons.topicSlug, topics.slug))
+    .leftJoin(lessons, and(eq(lessons.topicSlug, topics.slug), eq(lessons.published, true)))
     .leftJoin(lessonProgress, and(eq(lessonProgress.lessonId, lessons.id), eq(lessonProgress.userId, userId)))
     .where(eq(topics.published, true))
     .groupBy(topics.slug, topics.title, topics.icon, topics.color, topics.sort)

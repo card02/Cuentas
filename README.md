@@ -4,7 +4,7 @@ App web para llevar tus cuentas personales en **quetzales**: salario por quincen
 
 Funciona en el celular y en la computadora, se puede **instalar como app** desde el navegador y sigue funcionando sin internet.
 
-> **Nuevo en este repositorio: [Aprende](aprende/README.md)** — app de aprendizaje estilo Duolingo (Power BI, SQL, ETL, modelado dimensional, tableros, Claude, Claude Code y MCP) con cuentas de usuario, base de datos, lecciones interactivas, laboratorio SQL en el navegador y repaso inteligente. Vive en la carpeta `aprende/` y es independiente de *Mis Cuentas*.
+> **Nuevo en este repositorio: [Aprende](aprende/README.md)** — app de aprendizaje estilo Duolingo (Power BI, SQL, ETL, modelado dimensional, tableros, Claude, Claude Code y MCP) con cuentas de usuario, base de datos, lecciones interactivas, laboratorio SQL en el navegador, repaso inteligente, editor de contenido, inicio con Google, recordatorios de racha y modo sin conexión. Vive en la carpeta `aprende/` y es independiente de *Mis Cuentas*.
 
 ## Qué puedes hacer
 

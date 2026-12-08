@@ -3,7 +3,7 @@ import type { z } from 'zod'
 import type { profileSchema, registerSchema } from '@/lib/validation'
 import { getDummyHash, hashPassword, verifyPassword } from '../auth/password'
 import { getDb } from '../db/client'
-import { users } from '../db/schema'
+import { passwordResets, users } from '../db/schema'
 import { HttpError } from '../errors'
 
 export const DEFAULT_TIMEZONE = process.env.DEFAULT_TIMEZONE || 'America/Guatemala'
@@ -14,13 +14,18 @@ const publicColumns = {
   username: users.username,
   displayName: users.displayName,
   bio: users.bio,
+  role: users.role,
+  emailVerifiedAt: users.emailVerifiedAt,
   avatarMime: users.avatarMime,
   avatarUpdatedAt: users.avatarUpdatedAt,
   dailyGoalXp: users.dailyGoalXp,
   timezone: users.timezone,
+  reminderHour: users.reminderHour,
   createdAt: users.createdAt,
   updatedAt: users.updatedAt,
 }
+
+export const isAdmin = (user: { role: string }) => user.role === 'admin'
 
 async function assertAvailable(fields: { email?: string; username?: string }, exceptUserId?: string) {
   const db = await getDb()
@@ -74,8 +79,9 @@ export async function authenticate(identifier: string, password: string) {
     .from(users)
     .where(id.includes('@') ? sql`lower(${users.email}) = ${id}` : sql`lower(${users.username}) = ${id}`)
     .limit(1)
+  // Siempre se calcula un hash (aunque la cuenta no exista o no tenga contraseña) para no revelar nada por el tiempo de respuesta.
   const ok = await verifyPassword(password, row?.passwordHash ?? (await getDummyHash()))
-  if (!row || !ok) throw new HttpError(401, 'Correo/usuario o contraseña incorrectos')
+  if (!row?.passwordHash || !ok) throw new HttpError(401, 'Correo/usuario o contraseña incorrectos')
   return row.id
 }
 
@@ -86,22 +92,64 @@ export async function getUser(userId: string) {
   return user
 }
 
+/** Datos de la cuenta para la sección de seguridad del perfil. */
+export async function getAccountSecurity(userId: string) {
+  const db = await getDb()
+  const [row] = await db
+    .select({
+      hasPassword: sql<boolean>`${users.passwordHash} is not null`,
+      google: sql<boolean>`exists (select 1 from oauth_accounts o where o.user_id = ${users.id} and o.provider = 'google')`,
+    })
+    .from(users)
+    .where(eq(users.id, userId))
+  return { hasPassword: !!row?.hasPassword, google: !!row?.google }
+}
+
+export async function findUserIdByEmail(email: string) {
+  const db = await getDb()
+  const [row] = await db
+    .select({ id: users.id, emailVerifiedAt: users.emailVerifiedAt })
+    .from(users)
+    .where(sql`lower(${users.email}) = ${email.trim().toLowerCase()}`)
+    .limit(1)
+  return row ?? null
+}
+
+/** Cambia el rol de una cuenta (correo o usuario). Lo usa el script `npm run admin`. */
+export async function setRole(identifier: string, role: 'user' | 'admin') {
+  const db = await getDb()
+  const id = identifier.trim().toLowerCase()
+  const [row] = await db
+    .update(users)
+    .set({ role, updatedAt: new Date() })
+    .where(id.includes('@') ? sql`lower(${users.email}) = ${id}` : sql`lower(${users.username}) = ${id}`)
+    .returning({ username: users.username, email: users.email, role: users.role })
+  return row ?? null
+}
+
 export async function updateProfile(userId: string, input: z.infer<typeof profileSchema>) {
   await assertAvailable({ email: input.email, username: input.username }, userId)
   const db = await getDb()
+  const [before] = await db.select({ email: users.email }).from(users).where(eq(users.id, userId))
+  // Un correo nuevo todavía no está comprobado.
+  const emailChanged = !!input.email && input.email.toLowerCase() !== before?.email.toLowerCase()
   const [user] = await db
     .update(users)
-    .set({ ...input, updatedAt: new Date() })
+    .set({ ...input, ...(emailChanged ? { emailVerifiedAt: null } : {}), updatedAt: new Date() })
     .where(eq(users.id, userId))
     .returning(publicColumns)
   if (!user) throw new HttpError(404, 'Usuario no encontrado')
+  // Los enlaces de recuperación enviados al correo anterior ya no deben servir para el nuevo.
+  if (emailChanged) await db.delete(passwordResets).where(eq(passwordResets.userId, userId))
   return user
 }
 
-export async function changePassword(userId: string, currentPassword: string, newPassword: string) {
+/** Cambia la contraseña. Si la cuenta aún no tiene (creada con Google), la define sin pedir la actual. */
+export async function changePassword(userId: string, currentPassword: string | undefined, newPassword: string) {
   const db = await getDb()
   const [row] = await db.select({ hash: users.passwordHash }).from(users).where(eq(users.id, userId))
-  if (!row || !(await verifyPassword(currentPassword, row.hash))) {
+  if (!row) throw new HttpError(404, 'Usuario no encontrado')
+  if (row.hash && !(currentPassword && (await verifyPassword(currentPassword, row.hash)))) {
     throw new HttpError(400, 'La contraseña actual no es correcta', { currentPassword: 'La contraseña actual no es correcta' })
   }
   await db

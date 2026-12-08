@@ -1,7 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { cookies } from 'next/headers'
-import { redirect } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { SESSION_COOKIE, SESSION_DAYS, validateSessionToken } from './sessions'
 
 export function sessionCookieOptions(expires: Date) {
@@ -28,5 +28,12 @@ export const getCurrentUser = cache(async () => {
 export async function requireUser() {
   const user = await getCurrentUser()
   if (!user) redirect('/login')
+  return user
+}
+
+/** Para páginas del editor: solo administradores (a los demás se les muestra "no encontrado"). */
+export async function requireAdmin() {
+  const user = await requireUser()
+  if (user.role !== 'admin') notFound()
   return user
 }

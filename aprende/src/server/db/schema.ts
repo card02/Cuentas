@@ -29,13 +29,22 @@ export const users = pgTable(
     email: text('email').notNull(),
     username: text('username').notNull(),
     displayName: text('display_name').notNull(),
-    passwordHash: text('password_hash').notNull(),
+    /** Null en cuentas creadas con Google que todavía no definen una contraseña. */
+    passwordHash: text('password_hash'),
+    /** 'user' o 'admin' (los administradores usan el editor de contenido). */
+    role: text('role').notNull().default('user'),
+    /** Cuándo se comprobó que el correo es de la persona (Google o un enlace enviado al correo). */
+    emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
     bio: text('bio').notNull().default(''),
     avatar: bytea('avatar'),
     avatarMime: text('avatar_mime'),
     avatarUpdatedAt: timestamp('avatar_updated_at', { withTimezone: true }),
     dailyGoalXp: integer('daily_goal_xp').notNull().default(30),
     timezone: text('timezone').notNull().default('America/Guatemala'),
+    /** Hora local (0–23) del recordatorio diario de racha; null = sin recordatorio. */
+    reminderHour: integer('reminder_hour'),
+    /** Último día local (AAAA-MM-DD) en que se envió el recordatorio, para no repetirlo. */
+    lastReminderOn: text('last_reminder_on'),
     createdAt: createdAt(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -60,7 +69,56 @@ export const sessions = pgTable(
   (t) => [index('sessions_user_idx').on(t.userId)],
 )
 
+/** Cuentas externas vinculadas (por ahora, Google). */
+export const oauthAccounts = pgTable(
+  'oauth_accounts',
+  {
+    provider: text('provider').notNull(),
+    providerUserId: text('provider_user_id').notNull(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    email: text('email').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.provider, t.providerUserId] }), index('oauth_accounts_user_idx').on(t.userId)],
+)
+
+/** Enlaces para restablecer la contraseña. Como en las sesiones, solo se guarda el hash del token. */
+export const passwordResets = pgTable(
+  'password_resets',
+  {
+    id: text('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('password_resets_user_idx').on(t.userId, t.createdAt)],
+)
+
+/** Suscripciones a notificaciones push (una por navegador o celular). */
+export const pushSubscriptions = pgTable(
+  'push_subscriptions',
+  {
+    endpoint: text('endpoint').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    p256dh: text('p256dh').notNull(),
+    auth: text('auth').notNull(),
+    userAgent: text('user_agent'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('push_subscriptions_user_idx').on(t.userId)],
+)
+
 // ─── Contenido: áreas → temas → lecciones → pasos ───────────────────────────
+//
+// `source` indica quién manda sobre la fila: 'code' (archivos de content/, se recargan en cada
+// despliegue) o 'editor' (creada o cambiada en el editor de la app: la recarga ya no la pisa).
 
 export const areas = pgTable('areas', {
   slug: text('slug').primaryKey(),
@@ -83,6 +141,8 @@ export const topics = pgTable(
     color: text('color').notNull(),
     sort: integer('sort').notNull().default(0),
     published: boolean('published').notNull().default(true),
+    source: text('source').notNull().default('code'),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('topics_area_idx').on(t.areaSlug)],
 )
@@ -99,6 +159,10 @@ export const lessons = pgTable(
     summary: text('summary').notNull(),
     xp: integer('xp').notNull().default(10),
     minutes: integer('minutes').notNull().default(5),
+    /** Las lecciones nuevas del editor nacen como borrador hasta que se publican. */
+    published: boolean('published').notNull().default(true),
+    source: text('source').notNull().default('code'),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('lessons_topic_idx').on(t.topicSlug, t.sort)],
 )
@@ -117,6 +181,17 @@ export const lessonSteps = pgTable(
   },
   (t) => [index('lesson_steps_lesson_idx').on(t.lessonId, t.sort)],
 )
+
+/** Imágenes subidas desde el editor de contenido (se sirven en /api/media/<id>). */
+export const media = pgTable('media', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  bytes: bytea('bytes').notNull(),
+  mime: text('mime').notNull(),
+  name: text('name').notNull(),
+  size: integer('size').notNull(),
+  uploadedBy: uuid('uploaded_by').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: createdAt(),
+})
 
 // ─── Progreso del usuario ───────────────────────────────────────────────────
 

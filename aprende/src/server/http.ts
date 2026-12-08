@@ -5,6 +5,7 @@ import { fieldErrors } from '@/lib/validation'
 import { SESSION_COOKIE, validateSessionToken, type SessionUser } from './auth/sessions'
 import { sessionCookieOptions } from './auth/current'
 import { HttpError } from './errors'
+import { isAdmin } from './services/users'
 
 export { HttpError }
 
@@ -72,6 +73,14 @@ export function authedRoute<P = Record<string, never>>(handler: AuthedHandler<P>
       res.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(session.expiresAt))
     }
     return res
+  })
+}
+
+/** Igual que `authedRoute`, pero solo para administradores (editor de contenido). */
+export function adminRoute<P = Record<string, never>>(handler: AuthedHandler<P>): Handler<P> {
+  return authedRoute<P>(async (req, ctx) => {
+    if (!isAdmin(ctx.user)) throw new HttpError(403, 'Solo los administradores pueden editar el contenido.')
+    return handler(req, ctx)
   })
 }
 

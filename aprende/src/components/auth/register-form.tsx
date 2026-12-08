@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Field, Input } from '@/components/ui/input'
 import { ApiError, api } from '@/lib/api-client'
+import { GoogleButton, OrDivider } from './google-button'
 import { PasswordInput } from './password-input'
 
 /** Sugiere un usuario a partir del nombre: "Ana López" → "ana.lopez". */
@@ -21,7 +22,7 @@ function suggestUsername(name: string) {
     .slice(0, 20)
 }
 
-export function RegisterForm() {
+export function RegisterForm({ google }: { google: boolean }) {
   const router = useRouter()
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [pending, setPending] = useState(false)
@@ -62,6 +63,12 @@ export function RegisterForm() {
         <p className="rounded-2xl bg-danger-soft p-4 text-center font-bold text-danger-strong" role="alert">
           {errors.form}
         </p>
+      )}
+      {google && (
+        <>
+          <GoogleButton label="Registrarme con Google" />
+          <OrDivider />
+        </>
       )}
       <Field label="Tu nombre" htmlFor="displayName" error={errors.displayName}>
         <Input

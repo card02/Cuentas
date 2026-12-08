@@ -54,7 +54,9 @@ Este documento explica qué se eligió para **Aprende** y por qué, qué alterna
 | Auth.js / Better Auth | Proveedores sociales listos | Más configuración para un solo método (usuario + contraseña) |
 | Clerk / Auth0 / Supabase Auth | Todo hecho | Servicio externo, límites del plan, los usuarios viven fuera de tu base |
 
-**Cómo quedó:** contraseña con *scrypt* y sal aleatoria, token aleatorio en cookie `httpOnly` + `SameSite=Lax` (+ `Secure` en producción), en la base solo el hash del token, sesiones de 30 días que se renuevan solas, verificación de origen en cada cambio (CSRF) y un inicio de sesión que no revela si un correo está registrado. Para la Fase 3 se puede sumar Better Auth o Auth.js si se quiere login con Google.
+**Cómo quedó:** contraseña con *scrypt* y sal aleatoria, token aleatorio en cookie `httpOnly` + `SameSite=Lax` (+ `Secure` en producción), en la base solo el hash del token, sesiones de 30 días que se renuevan solas, verificación de origen en cada cambio (CSRF) y un inicio de sesión que no revela si un correo está registrado.
+
+**Fase 3 — Google y recuperación por correo.** Se volvió a comparar contra Auth.js y Better Auth: ambos resuelven Google, pero obligan a migrar usuarios y sesiones a sus tablas y a su forma de manejar cookies. Como solo hacía falta *un* proveedor, se agregó a las sesiones propias con el flujo estándar de OpenID Connect (*authorization code* + PKCE, `state` en cookie `httpOnly`), sin dependencias nuevas. El `id_token` llega directo de Google por HTTPS, así que basta validar emisor, audiencia, vencimiento y correo verificado. Para los correos se eligió **Resend** (API HTTP simple, plan gratis de 3 000 correos al mes y 100 al día); sin clave, en local los correos salen en la consola. Se agregó la idea de **correo comprobado**: Google o un enlace de recuperación lo confirman, y solo entonces una cuenta de Google se une sola a una cuenta existente.
 
 ### Foto de perfil
 
@@ -79,6 +81,8 @@ El servidor valida el tipo real del archivo (no solo la extensión) y limita el 
 
 Las lecciones se escriben en archivos TypeScript dentro de `content/`: tienen tipos (el editor avisa si falta algo), quedan versionadas en GitHub y las pruebas revisan que cada ejercicio esté bien armado. Al iniciar en local o al desplegar se copian a la base de datos, que es de donde la app las lee. Así, en la Fase 3 un editor web puede escribir directo en la base sin cambiar el resto.
 
+**Fase 3 — Editor de contenido.** Cada tema y lección guarda su origen (`code` o `editor`). La recarga del contenido del código solo pisa lo que sigue siendo `code`; lo que se tocó en el editor se respeta, y se puede *restaurar* la versión del código. Los pasos editados conservan su identificador para no perder el repaso de quien ya los practicó. Las imágenes subidas se guardan en la misma base (tabla `media`, máx. 1 MB) para no depender de otro servicio de archivos; si un día crecen mucho, se pueden mover a un almacenamiento como Vercel Blob o S3 sin cambiar las lecciones (solo la ruta `/api/media/<id>`). Las mismas reglas de validación (zod) corren en el navegador, para avisar mientras se escribe, y en el servidor, antes de guardar.
+
 ### Laboratorio SQL (Fase 2)
 
 | Opción | A favor | En contra |
@@ -93,6 +97,18 @@ Las lecciones se escriben en archivos TypeScript dentro de `content/`: tienen ti
 
 Se eligió el sistema **Leitner** (cajas) por ser simple de explicar y de calcular: cada ejercicio respondido guarda su caja; si se acierta sube de caja y vuelve en 1, 3, 7, 14 o 30 días; si se falla vuelve a la caja 0 y sale en el siguiente repaso. Algoritmos como SM‑2 o FSRS ajustan mejor los intervalos, pero necesitan más historia por ejercicio; se pueden adoptar después sin cambiar las tablas (solo la función que calcula la próxima fecha).
 
+### Recordatorios y modo sin conexión (Fase 3)
+
+| Opción | A favor | En contra |
+|---|---|---|
+| **Web Push estándar (VAPID) + service worker propio** ✅ | Funciona en Android, computadora y iPhone (con la app en la pantalla de inicio, iOS 16.4+); sin servicios de terceros; la librería `web-push` es pequeña | Hay que programar un cron que lo dispare cada hora |
+| Firebase Cloud Messaging / OneSignal | Paneles y estadísticas | Otro servicio y otra cuenta; datos de los usuarios fuera de tu base |
+| Serwist / next-pwa para el service worker | Estrategias de caché listas | Se integra con el empaquetador (webpack) y Next 16 usa Turbopack; para lo que se necesita, un `sw.js` de ~150 líneas es más fácil de entender |
+
+**Cómo quedó:** un cron llama cada hora a `/api/cron/recordatorios` (protegido con `CRON_SECRET`); a quien ya pasó su hora, en su zona horaria, no practicó ese día y no recibió aviso, se le manda una notificación a cada dispositivo. Las suscripciones que ya no existen se borran solas. El cron puede ser GitHub Actions (incluido) o Vercel Cron (cada hora requiere el plan Pro; el gratuito solo permite una vez al día).
+
+Para el modo sin conexión, el service worker guarda los archivos de la app (*cache first*, porque su nombre cambia con cada versión), las ilustraciones (*stale-while-revalidate*) y una página estática `/sin-conexion`, que se muestra cuando una navegación falla. Los temas descargados y las lecciones terminadas sin internet viven en **IndexedDB**. Al volver la conexión se envían en orden; el servidor las vuelve a calificar y acepta la hora en que se hicieron (hasta 3 días atrás) para que cuenten en la racha de ese día.
+
 ### Publicación
 
 | Opción | A favor | En contra |
@@ -104,7 +120,7 @@ Se eligió el sistema **Leitner** (cajas) por ser simple de explicar y de calcul
 ### Calidad
 
 - **Vitest**: pruebas de calificación de ejercicios, XP, niveles y rachas; validación de todo el contenido; y pruebas del backend (registro, login, sesiones, perfil, foto, desbloqueo de lecciones) sobre un Postgres en memoria.
-- **Playwright**: pruebas de punta a punta en un celular emulado (`e2e/`): lección con un error y su repaso, retos del laboratorio SQL, consulta libre, perfil, cerrar y volver a entrar, y que ninguna página se salga de la pantalla a 320 px de ancho.
+- **Playwright**: pruebas de punta a punta en un celular emulado (`e2e/`): lección con un error y su repaso, retos del laboratorio SQL, consulta libre, perfil, cerrar y volver a entrar, recuperar la contraseña con el enlace del correo, crear y publicar una lección en el editor, practicar un tema descargado sin internet y sincronizarlo, y que ninguna página se salga de la pantalla a 320 px de ancho.
 - **GitHub Actions**: `aprende-ci.yml` revisa tipos, corre las pruebas, compila y ejecuta las pruebas de punta a punta en cada cambio dentro de `aprende/`.
 
 ## 3. Fases
@@ -125,14 +141,14 @@ Se eligió el sistema **Leitner** (cajas) por ser simple de explicar y de calcul
 - Más lecciones: DAX avanzado, Power Query paso a paso, el tema nuevo de modelado dimensional (3 lecciones) y Claude para análisis de datos. En total 8 temas, 31 lecciones y 20 diagramas.
 - Pruebas de punta a punta con Playwright en CI.
 
-### Fase 3 — Administración y comodidad
+### Fase 3 — Administración y comodidad (lista)
 
-- **Editor de contenido** dentro de la app (rol administrador) para crear temas, lecciones e imágenes sin tocar código.
-- Login con Google y recuperación de contraseña por correo.
-- Recordatorios para no perder la racha (notificaciones push de la PWA).
-- Modo sin conexión: descargar lecciones para practicar sin internet.
+- **Editor de contenido** dentro de la app (rol administrador): temas, lecciones, pasos de los 6 tipos, imágenes, orden, borradores, vista previa y restaurar la versión original.
+- **Login con Google** (y conectar Google desde el perfil) y **recuperación de contraseña por correo**.
+- **Recordatorios de racha** con notificaciones push, a la hora que cada quien elige.
+- **Modo sin conexión**: descargar temas, practicarlos sin internet y sincronizar el avance al volver.
 
-### Fase 4 — Nuevas áreas
+### Fase 4 — Nuevas áreas (siguiente)
 
 - Nuevas áreas, por ejemplo: Python para datos, Excel avanzado, estadística, nube (Azure/Fabric), finanzas personales (conectando con *Mis Cuentas*).
 - Estadísticas de aprendizaje más detalladas y exportación del progreso.
@@ -142,6 +158,11 @@ Se eligió el sistema **Leitner** (cajas) por ser simple de explicar y de calcul
 
 - shadcn/ui — componentes y *blocks*: <https://ui.shadcn.com> · <https://ui.shadcn.com/blocks>
 - Next.js — documentación: <https://nextjs.org/docs>
+- Web Push en Safari/iPhone (iOS 16.4+): <https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/>
+- Librería `web-push`: <https://github.com/web-push-libs/web-push>
+- Google — OpenID Connect: <https://developers.google.com/identity/openid-connect/openid-connect>
+- Resend: <https://resend.com/docs>
+- Vercel Cron Jobs (límites por plan): <https://vercel.com/docs/cron-jobs/usage-and-pricing>
 - Drizzle ORM: <https://orm.drizzle.team>
 - PGlite: <https://pglite.dev>
 - Neon — planes y precios: <https://neon.com/pricing>

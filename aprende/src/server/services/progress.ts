@@ -18,7 +18,7 @@ export { getStats, getTopicProgress, type Stats } from './stats'
 export async function completeLesson(
   user: UserPrefs,
   lessonId: string,
-  input: { answers: Record<string, unknown>; durationSec: number },
+  input: { answers: Record<string, unknown>; durationSec: number; completedAt?: string },
 ) {
   const db = await getDb()
   const [lesson] = await db.select().from(lessons).where(eq(lessons.id, lessonId))
@@ -53,6 +53,7 @@ export async function completeLesson(
   const firstTime = entry.status !== 'completed'
   const before = await getStats(user.id, user)
 
+  const at = practicedAt(input.completedAt)
   await db.transaction(async (tx) => {
     await tx.insert(lessonAttempts).values({
       userId: user.id,
@@ -62,16 +63,17 @@ export async function completeLesson(
       xp,
       durationSec: input.durationSec,
       answers: input.answers,
+      createdAt: at,
     })
     await tx
       .insert(lessonProgress)
-      .values({ userId: user.id, lessonId, completions: 1, bestAccuracy: accuracy })
+      .values({ userId: user.id, lessonId, completions: 1, bestAccuracy: accuracy, lastCompletedAt: at })
       .onConflictDoUpdate({
         target: [lessonProgress.userId, lessonProgress.lessonId],
         set: {
           completions: sql`${lessonProgress.completions} + 1`,
           bestAccuracy: sql`greatest(${lessonProgress.bestAccuracy}, ${accuracy})`,
-          lastCompletedAt: new Date(),
+          lastCompletedAt: at,
         },
       })
     await recordStepResults(
@@ -100,4 +102,19 @@ export async function completeLesson(
 }
 
 export type CompletionResult = Awaited<ReturnType<typeof completeLesson>>
+
+/** Días hacia atrás que se aceptan para una lección hecha sin conexión. */
+export const OFFLINE_GRACE_DAYS = 3
+
+/**
+ * Momento en que se practicó: ahora, o el que manda la app si la lección se hizo sin conexión
+ * (así cuenta para la racha de ese día). No se aceptan fechas futuras ni muy viejas.
+ */
+export function practicedAt(completedAt: string | undefined, now = new Date()) {
+  if (!completedAt) return now
+  const t = new Date(completedAt).getTime()
+  if (Number.isNaN(t)) return now
+  const min = now.getTime() - OFFLINE_GRACE_DAYS * 24 * 60 * 60 * 1000
+  return new Date(Math.min(now.getTime(), Math.max(min, t)))
+}
 
