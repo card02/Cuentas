@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+  <rect width="480" height="340" fill="#ffffff"/>
+  <text x="16" y="24" font-size="12" font-weight="800" fill="#b91c1c">ANTES</text>
+  <g font-size="12">
+    <rect x="16" y="32" width="222" height="22" rx="5" fill="#fee2e2"/>
+    <g font-size="10.5"><text x="22" y="47" fill="#7f1d1d">Column1</text><text x="80" y="47" fill="#7f1d1d">Column2</text><text x="140" y="47" fill="#7f1d1d">Column3</text><text x="192" y="47" fill="#7f1d1d">Column4</text></g>
+    <text x="22" y="70" font-weight="700" fill="#374151">Tienda</text><text x="80" y="70" font-weight="700" fill="#374151">Producto</text><text x="140" y="70" font-weight="700" fill="#374151">Ene</text><text x="192" y="70" font-weight="700" fill="#374151">Feb</text>
+    <text x="22" y="92" fill="#374151" xml:space="preserve"> centro</text><text x="80" y="92" fill="#374151">Laptop</text><text x="140" y="92" fill="#374151">1200</text><text x="192" y="92" fill="#374151">900</text>
+    <rect x="16" y="98" width="222" height="20" fill="#fef2f2"/>
+    <text x="22" y="112" fill="#b91c1c" font-style="italic">(fila vacía)</text>
+    <text x="22" y="134" fill="#374151">Norte </text><text x="80" y="134" fill="#374151">Mouse</text><text x="140" y="134" fill="#374151">80</text><text x="192" y="134" fill="#374151">95</text>
+  </g>
+  <line x1="126" y1="150" x2="126" y2="186" stroke="#d97706" stroke-width="3"/>
+  <polygon points="118,184 126,198 134,184" fill="#d97706"/>
+  <text x="16" y="222" font-size="12" font-weight="800" fill="#15803d">DESPUÉS</text>
+  <g font-size="12">
+    <rect x="16" y="230" width="222" height="22" rx="5" fill="#dcfce7"/>
+    <text x="22" y="245" font-weight="700" fill="#14532d">Tienda</text><text x="80" y="245" font-weight="700" fill="#14532d">Producto</text><text x="150" y="245" font-weight="700" fill="#14532d">Mes</text><text x="192" y="245" font-weight="700" fill="#14532d">Ventas</text>
+    <text x="22" y="268" fill="#374151">Centro</text><text x="80" y="268" fill="#374151">Laptop</text><text x="150" y="268" fill="#374151">Ene</text><text x="192" y="268" fill="#374151">1200</text>
+    <text x="22" y="286" fill="#374151">Centro</text><text x="80" y="286" fill="#374151">Laptop</text><text x="150" y="286" fill="#374151">Feb</text><text x="192" y="286" fill="#374151">900</text>
+    <text x="22" y="304" fill="#374151">Norte</text><text x="80" y="304" fill="#374151">Mouse</text><text x="150" y="304" fill="#374151">Ene</text><text x="192" y="304" fill="#374151">80</text>
+    <text x="22" y="322" fill="#374151">Norte</text><text x="80" y="322" fill="#374151">Mouse</text><text x="150" y="322" fill="#374151">Feb</text><text x="192" y="322" fill="#374151">95</text>
+  </g>
+  <rect x="258" y="16" width="206" height="308" rx="14" fill="#fffbeb" stroke="#fbbf24" stroke-width="2"/>
+  <text x="274" y="44" font-size="14" font-weight="800" fill="#78350f">Pasos aplicados</text>
+  <g font-size="13" fill="#78350f">
+    <circle cx="284" cy="76" r="11" fill="#d97706"/><text x="284" y="81" fill="#ffffff" font-weight="800" text-anchor="middle">1</text><text x="304" y="81">Origen (CSV)</text>
+    <circle cx="284" cy="118" r="11" fill="#d97706"/><text x="284" y="123" fill="#ffffff" font-weight="800" text-anchor="middle">2</text><text x="304" y="123">Promover encabezados</text>
+    <circle cx="284" cy="160" r="11" fill="#d97706"/><text x="284" y="165" fill="#ffffff" font-weight="800" text-anchor="middle">3</text><text x="304" y="165">Quitar filas vacías</text>
+    <circle cx="284" cy="202" r="11" fill="#d97706"/><text x="284" y="207" fill="#ffffff" font-weight="800" text-anchor="middle">4</text><text x="304" y="207">Recortar y capitalizar</text>
+    <circle cx="284" cy="244" r="11" fill="#d97706"/><text x="284" y="249" fill="#ffffff" font-weight="800" text-anchor="middle">5</text><text x="304" y="249">Meses a filas (unpivot)</text>
+    <circle cx="284" cy="286" r="11" fill="#d97706"/><text x="284" y="291" fill="#ffffff" font-weight="800" text-anchor="middle">6</text><text x="304" y="291">Cambiar tipos</text>
+  </g>
+  <g stroke="#fbbf24" stroke-width="2"><line x1="284" y1="88" x2="284" y2="106"/><line x1="284" y1="130" x2="284" y2="148"/><line x1="284" y1="172" x2="284" y2="190"/><line x1="284" y1="214" x2="284" y2="232"/><line x1="284" y1="256" x2="284" y2="274"/></g>
+</svg>

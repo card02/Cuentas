@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 390" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+  <rect width="480" height="390" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0891b2"/></marker>
+  </defs>
+  <text x="240" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#6b7280" letter-spacing="1">ORÍGENES</text>
+  <g font-size="14" font-weight="600" text-anchor="middle" fill="#164e63">
+    <rect x="20" y="36" width="134" height="46" rx="10" fill="#ecfeff" stroke="#67e8f9" stroke-width="2"/>
+    <text x="87" y="64">Sistema de ventas</text>
+    <rect x="173" y="36" width="134" height="46" rx="10" fill="#ecfeff" stroke="#67e8f9" stroke-width="2"/>
+    <text x="240" y="64">Excel / CSV</text>
+    <rect x="326" y="36" width="134" height="46" rx="10" fill="#ecfeff" stroke="#67e8f9" stroke-width="2"/>
+    <text x="393" y="64">API</text>
+  </g>
+  <g stroke="#0891b2" stroke-width="2.5" fill="none" stroke-linecap="round">
+    <line x1="87" y1="84" x2="87" y2="100"/>
+    <line x1="240" y1="84" x2="240" y2="100"/>
+    <line x1="393" y1="84" x2="393" y2="100"/>
+    <line x1="87" y1="100" x2="393" y2="100"/>
+  </g>
+  <line x1="87" y1="100" x2="87" y2="117" stroke="#0891b2" stroke-width="3" marker-end="url(#a)"/>
+  <g text-anchor="middle">
+    <rect x="20" y="122" width="134" height="76" rx="14" fill="#0891b2"/>
+    <text x="87" y="154" font-size="17" font-weight="800" fill="#ffffff">1 Extraer</text>
+    <text x="87" y="178" font-size="13" fill="#cffafe">obtener los datos</text>
+    <rect x="173" y="122" width="134" height="76" rx="14" fill="#0891b2"/>
+    <text x="240" y="154" font-size="16" font-weight="800" fill="#ffffff">2 Transformar</text>
+    <text x="240" y="178" font-size="13" fill="#cffafe">limpiar, unir, calcular</text>
+    <rect x="326" y="122" width="134" height="76" rx="14" fill="#0891b2"/>
+    <text x="393" y="154" font-size="17" font-weight="800" fill="#ffffff">3 Cargar</text>
+    <text x="393" y="178" font-size="13" fill="#cffafe">guardar en el destino</text>
+  </g>
+  <g stroke="#0891b2" stroke-width="3" fill="none" marker-end="url(#a)">
+    <line x1="156" y1="160" x2="169" y2="160"/>
+    <line x1="309" y1="160" x2="322" y2="160"/>
+    <path d="M393 200 L393 222 L322 240"/>
+  </g>
+  <ellipse cx="240" cy="246" rx="84" ry="12" fill="#cffafe" stroke="#0891b2" stroke-width="2"/>
+  <path d="M156 246 v40 a84 12 0 0 0 168 0 v-40" fill="#cffafe" stroke="#0891b2" stroke-width="2"/>
+  <text x="240" y="280" text-anchor="middle" font-size="15" font-weight="700" fill="#164e63">Almacén de datos</text>
+  <line x1="240" y1="300" x2="240" y2="320" stroke="#0891b2" stroke-width="3" marker-end="url(#a)"/>
+  <rect x="130" y="326" width="220" height="50" rx="12" fill="#ecfeff" stroke="#67e8f9" stroke-width="2"/>
+  <g fill="#0891b2"><rect x="150" y="350" width="8" height="16" rx="2"/><rect x="162" y="342" width="8" height="24" rx="2"/><rect x="174" y="346" width="8" height="20" rx="2"/></g>
+  <text x="196" y="357" font-size="15" font-weight="700" fill="#164e63">Tableros e informes</text>
+</svg>

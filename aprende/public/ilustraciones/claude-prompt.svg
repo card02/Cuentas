@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340" font-family="system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+  <rect width="480" height="340" fill="#ffffff"/>
+  <rect x="16" y="14" width="448" height="312" rx="16" fill="#fff7ed" stroke="#fdba74" stroke-width="2"/>
+  <g font-size="14">
+    <rect x="32" y="32" width="96" height="30" rx="15" fill="#c2410c"/><text x="80" y="52" text-anchor="middle" font-weight="800" fill="#fff">Rol</text>
+    <text x="142" y="52" fill="#374151">Eres analista de ventas.</text>
+
+    <rect x="32" y="82" width="96" height="30" rx="15" fill="#ea580c"/><text x="80" y="102" text-anchor="middle" font-weight="800" fill="#fff">Contexto</text>
+    <text x="142" y="96" fill="#374151">El informe es para gerencia.</text>
+    <text x="142" y="114" fill="#9a3412" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13">&lt;datos&gt; ventas_nov.csv &lt;/datos&gt;</text>
+
+    <rect x="32" y="138" width="96" height="30" rx="15" fill="#f97316"/><text x="80" y="158" text-anchor="middle" font-weight="800" fill="#fff">Tarea</text>
+    <text x="142" y="152" fill="#374151">Encuentra los 3 productos con</text>
+    <text x="142" y="170" fill="#374151">mayor caída vs. octubre.</text>
+
+    <rect x="32" y="194" width="96" height="30" rx="15" fill="#fb923c"/><text x="80" y="214" text-anchor="middle" font-weight="800" fill="#fff">Formato</text>
+    <text x="142" y="214" fill="#374151">Tabla: producto, caída %, causa.</text>
+
+    <rect x="32" y="246" width="96" height="30" rx="15" fill="#fdba74"/><text x="80" y="266" text-anchor="middle" font-weight="800" fill="#7c2d12">Ejemplo</text>
+    <text x="142" y="260" fill="#9a3412" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13">&lt;ejemplo&gt;</text>
+    <text x="142" y="278" fill="#374151" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13">Café 1 lb | -18% | sin stock</text>
+    <text x="142" y="296" fill="#9a3412" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13">&lt;/ejemplo&gt;</text>
+  </g>
+</svg>
