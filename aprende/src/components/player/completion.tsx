@@ -3,10 +3,11 @@
 import confetti from 'canvas-confetti'
 import { ArrowRight, Clock, Flame, Gem, RotateCcw, Target, Trophy } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { NewAchievements } from '@/components/achievements'
 import { Button } from '@/components/ui/button'
 import { formatDuration, plural } from '@/lib/utils'
-import type { CompletionResult } from '@/server/services/progress'
+import type { PlayerResult } from './lesson-player'
 
 export function Completion({
   result,
@@ -15,22 +16,25 @@ export function Completion({
   topicSlug,
   onRetry,
 }: {
-  result: CompletionResult
+  result: PlayerResult
   durationSec: number
   color: string
-  topicSlug: string
+  topicSlug?: string
   onRetry: () => void
 }) {
+  // "Otra ronda" lleva un identificador nuevo para que el reproductor empiece de cero.
+  const [round] = useState(() => Date.now().toString(36))
   useEffect(() => {
     confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, disableForReducedMotion: true })
   }, [])
 
   const perfect = result.correct === result.total
+  const lesson = result.kind === 'lesson' ? result : null
   const messages = [
     result.leveledUp && { icon: Trophy, text: `¡Subiste al nivel ${result.stats.level.level}!`, cls: 'text-xp' },
     result.streakExtended && { icon: Flame, text: `¡Racha de ${plural(result.stats.streak.current, 'día', 'días')}!`, cls: 'text-streak' },
     result.goalJustReached && { icon: Target, text: '¡Cumpliste tu meta diaria!', cls: 'text-success' },
-    result.topicCompleted && { icon: Trophy, text: `¡Completaste el tema ${result.topic.title}!`, cls: 'text-primary' },
+    lesson?.topicCompleted && { icon: Trophy, text: `¡Completaste el tema ${lesson.topic.title}!`, cls: 'text-primary' },
   ].filter(Boolean) as { icon: typeof Trophy; text: string; cls: string }[]
 
   return (
@@ -39,9 +43,17 @@ export function Completion({
         <Trophy className="size-16" strokeWidth={2.2} />
       </div>
       <div>
-        <h1 className="text-3xl font-black">{perfect ? '¡Lección perfecta!' : '¡Lección completada!'}</h1>
+        <h1 className="text-3xl font-black">
+          {lesson ? (perfect ? '¡Lección perfecta!' : '¡Lección completada!') : perfect ? '¡Repaso perfecto!' : '¡Repaso completado!'}
+        </h1>
         <p className="mt-2 text-muted-foreground">
-          {perfect ? 'Respondiste todo bien al primer intento.' : 'Practicar los errores es como más se aprende. ¡Sigue así!'}
+          {!lesson
+            ? perfect
+              ? 'Todo al primer intento: estos ejercicios volverán cada vez más espaciados.'
+              : 'Lo que fallaste volverá pronto; lo que acertaste, más adelante.'
+            : perfect
+              ? 'Respondiste todo bien al primer intento.'
+              : 'Practicar los errores es como más se aprende. ¡Sigue así!'}
         </p>
       </div>
 
@@ -61,16 +73,34 @@ export function Completion({
         </ul>
       )}
 
+      <NewAchievements items={result.newAchievements} />
+
       <div className="grid w-full gap-3">
-        <Button asChild size="lg" className="w-full">
-          <Link href={result.nextLesson ? `/leccion/${result.nextLesson.id}` : `/aprende/${topicSlug}`}>
-            {result.nextLesson ? 'Siguiente lección' : 'Volver al tema'} <ArrowRight />
-          </Link>
-        </Button>
-        <div className="grid grid-cols-2 gap-3">
-          <Button variant="outline" onClick={onRetry}>
-            <RotateCcw /> Repetir
+        {lesson ? (
+          <Button asChild size="lg" className="w-full">
+            <Link href={lesson.nextLesson ? `/leccion/${lesson.nextLesson.id}` : `/aprende/${topicSlug}`}>
+              {lesson.nextLesson ? 'Siguiente lección' : 'Volver al tema'} <ArrowRight />
+            </Link>
           </Button>
+        ) : (
+          <Button asChild size="lg" className="w-full">
+            <Link href="/practicar">
+              Seguir practicando <ArrowRight />
+            </Link>
+          </Button>
+        )}
+        <div className="grid grid-cols-2 gap-3">
+          {lesson ? (
+            <Button variant="outline" onClick={onRetry}>
+              <RotateCcw /> Repetir
+            </Button>
+          ) : (
+            <Button asChild variant="outline">
+              <Link href={`/repaso?extra=1&r=${round}`}>
+                <RotateCcw /> Otra ronda
+              </Link>
+            </Button>
+          )}
           <Button asChild variant="outline">
             <Link href="/aprende">Inicio</Link>
           </Button>

@@ -1,12 +1,13 @@
 'use client'
 
-import { House, Library, UserRound } from 'lucide-react'
+import { Dumbbell, House, Library, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 
 const ITEMS = [
   { href: '/aprende', label: 'Aprender', icon: House },
+  { href: '/practicar', label: 'Practicar', icon: Dumbbell },
   { href: '/glosario', label: 'Glosario', icon: Library },
   { href: '/perfil', label: 'Perfil', icon: UserRound },
 ] as const
@@ -21,7 +22,7 @@ export function BottomNav() {
   const isActive = useActive()
   return (
     <nav className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t-2 bg-card/95 backdrop-blur md:hidden" aria-label="Principal">
-      <ul className="mx-auto grid max-w-md grid-cols-3">
+      <ul className="mx-auto grid max-w-md grid-cols-4">
         {ITEMS.map(({ href, label, icon: Icon }) => {
           const active = isActive(href)
           return (

@@ -1,56 +1,22 @@
-import { and, asc, eq, gte, sql } from 'drizzle-orm'
-import { accuracyPct, computeStreak, lastDays, lessonXp, levelInfo, localDate } from '@/lib/progress'
+import { asc, eq, sql } from 'drizzle-orm'
+import { accuracyPct, lessonXp } from '@/lib/progress'
 import { gradeStep, isExercise, type StepData } from '@/lib/steps'
 import { getDb } from '../db/client'
 import { lessonAttempts, lessonProgress, lessonSteps, lessons, topics } from '../db/schema'
 import { HttpError } from '../errors'
 import { getTopicPath } from './content'
+import { type UserPrefs, practiceOutcome } from './practice'
+import { recordStepResults } from './review'
+import { getStats } from './stats'
 
-const DAY = 24 * 60 * 60 * 1000
-
-/** Resumen del usuario: XP, nivel, racha, meta diaria y actividad de la semana. */
-export async function getStats(userId: string, opts: { timezone: string; dailyGoalXp: number }) {
-  const db = await getDb()
-  const [[totals], [lessonsDone], recent] = await Promise.all([
-    db
-      .select({ xp: sql<number>`coalesce(sum(${lessonAttempts.xp}), 0)`.mapWith(Number), attempts: sql<number>`count(*)`.mapWith(Number) })
-      .from(lessonAttempts)
-      .where(eq(lessonAttempts.userId, userId)),
-    db.select({ n: sql<number>`count(*)`.mapWith(Number) }).from(lessonProgress).where(eq(lessonProgress.userId, userId)),
-    db
-      .select({ xp: lessonAttempts.xp, createdAt: lessonAttempts.createdAt })
-      .from(lessonAttempts)
-      .where(and(eq(lessonAttempts.userId, userId), gte(lessonAttempts.createdAt, new Date(Date.now() - 400 * DAY))))
-      .orderBy(asc(lessonAttempts.createdAt)),
-  ])
-
-  const today = localDate(new Date(), opts.timezone)
-  const xpByDate = new Map<string, number>()
-  for (const a of recent) {
-    const d = localDate(a.createdAt, opts.timezone)
-    xpByDate.set(d, (xpByDate.get(d) ?? 0) + a.xp)
-  }
-  const totalXp = totals?.xp ?? 0
-  const todayXp = xpByDate.get(today) ?? 0
-  return {
-    totalXp,
-    attempts: totals?.attempts ?? 0,
-    lessonsCompleted: lessonsDone?.n ?? 0,
-    level: levelInfo(totalXp),
-    streak: computeStreak(xpByDate.keys(), today),
-    today: { date: today, xp: todayXp, goal: opts.dailyGoalXp, reached: todayXp >= opts.dailyGoalXp },
-    week: lastDays(xpByDate, today, 7),
-  }
-}
-
-export type Stats = Awaited<ReturnType<typeof getStats>>
+export { getStats, getTopicProgress, type Stats } from './stats'
 
 /**
  * Registra una lección terminada. El servidor vuelve a calificar las respuestas
  * (las del primer intento de cada ejercicio) y calcula el XP.
  */
 export async function completeLesson(
-  user: { id: string; timezone: string; dailyGoalXp: number },
+  user: UserPrefs,
   lessonId: string,
   input: { answers: Record<string, unknown>; durationSec: number },
 ) {
@@ -108,22 +74,25 @@ export async function completeLesson(
           lastCompletedAt: new Date(),
         },
       })
+    await recordStepResults(
+      tx,
+      user.id,
+      Object.entries(results).map(([stepId, ok]) => ({ stepId, lessonId, ok })),
+    )
   })
 
-  const stats = await getStats(user.id, user)
+  const outcome = await practiceOutcome(user, before)
   const next = path.lessons[idx + 1] ?? null
   const [topic] = await db.select({ title: topics.title }).from(topics).where(eq(topics.slug, lesson.topicSlug))
   return {
+    kind: 'lesson' as const,
+    ...outcome,
     xp,
     correct,
     total,
     accuracy,
     firstTime,
     results,
-    stats,
-    leveledUp: stats.level.level > before.level.level,
-    goalJustReached: stats.today.reached && !before.today.reached,
-    streakExtended: stats.streak.activeToday && !before.streak.activeToday,
     topicCompleted: firstTime && !next && path.lessons.every((l, i) => i === idx || l.status === 'completed'),
     topic: { slug: lesson.topicSlug, title: topic?.title ?? '' },
     nextLesson: next ? { id: next.id, title: next.title } : null,
@@ -132,23 +101,3 @@ export async function completeLesson(
 
 export type CompletionResult = Awaited<ReturnType<typeof completeLesson>>
 
-/** Avance por tema (para el perfil). */
-export async function getTopicProgress(userId: string) {
-  const db = await getDb()
-  const rows = await db
-    .select({
-      slug: topics.slug,
-      title: topics.title,
-      icon: topics.icon,
-      color: topics.color,
-      total: sql<number>`count(${lessons.id})`.mapWith(Number),
-      done: sql<number>`count(${lessonProgress.lessonId})`.mapWith(Number),
-    })
-    .from(topics)
-    .leftJoin(lessons, eq(lessons.topicSlug, topics.slug))
-    .leftJoin(lessonProgress, and(eq(lessonProgress.lessonId, lessons.id), eq(lessonProgress.userId, userId)))
-    .where(eq(topics.published, true))
-    .groupBy(topics.slug, topics.title, topics.icon, topics.color, topics.sort)
-    .orderBy(asc(topics.sort))
-  return rows
-}

@@ -4,7 +4,8 @@ const nextConfig: NextConfig = {
   // La app vive en una subcarpeta del repositorio: esta es su raíz.
   outputFileTracingRoot: process.cwd(),
   turbopack: { root: process.cwd() },
-  // PGlite (Postgres embebido para desarrollo) y pg se cargan desde node_modules, sin empaquetar.
+  // En el servidor, PGlite (Postgres embebido para desarrollo) y pg se cargan desde node_modules.
+  // En el navegador, el laboratorio SQL sí empaqueta PGlite dentro de un Web Worker.
   serverExternalPackages: ['@electric-sql/pglite', 'pg'],
   // Permite abrir `npm run dev` desde el celular en la misma red wifi (http://192.168.x.x:3000).
   // Si tu red usa otra IP o nombre, agrégalo en ALLOWED_DEV_ORIGINS (separado por comas).

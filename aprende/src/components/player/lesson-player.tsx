@@ -10,24 +10,50 @@ import { api, type ApiError } from '@/lib/api-client'
 import { correctAnswerText, gradeStep, isExercise, type StepData } from '@/lib/steps'
 import { cn } from '@/lib/utils'
 import type { CompletionResult } from '@/server/services/progress'
+import type { ReviewResult } from '@/server/services/review'
 import { Completion } from './completion'
 import { ConceptView } from './concept-view'
 import { ExerciseView } from './exercises'
 
-type Step = { id: string; data: StepData }
+export type PlayerStep = {
+  id: string
+  data: StepData
+  /** En el repaso, de qué tema y lección viene cada ejercicio. */
+  context?: { label: string; color: string }
+}
+
+export type PlayerResult = CompletionResult | ReviewResult
 
 const PRAISE = ['¡Correcto!', '¡Excelente!', '¡Muy bien!', '¡Así se hace!', '¡Perfecto!']
 
+const TEXTS = {
+  lesson: { exit: 'Salir de la lección', confirm: '¿Salir de la lección?', lose: 'Si sales ahora perderás el avance de esta lección.' },
+  review: { exit: 'Salir del repaso', confirm: '¿Salir del repaso?', lose: 'Si sales ahora no se guardará este repaso.' },
+}
+
+/** Reproductor de lecciones y de sesiones de repaso. */
 export function LessonPlayer({
-  lesson,
-  topic,
-  steps,
+  kind,
+  steps: initialSteps,
+  color,
+  submitUrl,
+  exitHref,
+  topicSlug,
+  empty,
 }: {
-  lesson: { id: string; title: string }
-  topic: { slug: string; title: string; color: string }
-  steps: Step[]
+  kind: 'lesson' | 'review'
+  steps: PlayerStep[]
+  color: string
+  submitUrl: string
+  exitHref: string
+  topicSlug?: string
+  /** Qué mostrar si la sesión no trae pasos (p. ej. no hay repasos pendientes). */
+  empty?: React.ReactNode
 }) {
   const router = useRouter()
+  // La sesión queda fija al montarse: el router.refresh() posterior al guardado puede traer
+  // otros pasos (o ninguno, en el repaso) y no debe alterar la pantalla de resultados.
+  const [steps] = useState(initialSteps)
   const [run, setRun] = useState(0) // se incrementa al repetir la lección
   const [queue, setQueue] = useState<number[]>(() => steps.map((_, i) => i))
   const [pos, setPos] = useState(0)
@@ -37,16 +63,16 @@ export function LessonPlayer({
   const [attempts, setAttempts] = useState<Record<string, number>>({})
   const firstAnswers = useRef<Record<string, unknown>>({})
   const startedAt = useRef(Date.now())
-  const [result, setResult] = useState<CompletionResult | null>(null)
+  const [result, setResult] = useState<PlayerResult | null>(null)
   const [duration, setDuration] = useState(0)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [confirmExit, setConfirmExit] = useState(false)
 
   const index = queue[pos] ?? 0
-  const step = steps[index]!
-  const isRetry = (attempts[step.id] ?? 0) > 0
-  const progress = (completed / steps.length) * 100
+  const step = steps[index] as PlayerStep | undefined
+  const isRetry = step ? (attempts[step.id] ?? 0) > 0 : false
+  const progress = steps.length ? (completed / steps.length) * 100 : 0
 
   const finish = useCallback(async () => {
     const durationSec = Math.round((Date.now() - startedAt.current) / 1000)
@@ -54,9 +80,7 @@ export function LessonPlayer({
     setSubmitting(true)
     setSubmitError(null)
     try {
-      const r = await api<CompletionResult>(`/api/lessons/${encodeURIComponent(lesson.id)}/complete`, {
-        body: { answers: firstAnswers.current, durationSec },
-      })
+      const r = await api<PlayerResult>(submitUrl, { body: { answers: firstAnswers.current, durationSec } })
       setResult(r)
       router.refresh()
     } catch (err) {
@@ -64,7 +88,7 @@ export function LessonPlayer({
     } finally {
       setSubmitting(false)
     }
-  }, [lesson.id, router])
+  }, [submitUrl, router])
 
   const advance = useCallback(
     (requeue: boolean) => {
@@ -85,7 +109,7 @@ export function LessonPlayer({
 
   const check = useCallback(
     (answer: unknown) => {
-      if (!isExercise(step.data) || answer === null) return
+      if (!step || !isExercise(step.data) || answer === null) return
       const ok = gradeStep(step.data, answer)
       if (!(step.id in firstAnswers.current)) firstAnswers.current[step.id] = answer
       setAttempts((a) => ({ ...a, [step.id]: (a[step.id] ?? 0) + 1 }))
@@ -96,7 +120,7 @@ export function LessonPlayer({
   )
 
   function onPrimary() {
-    if (submitting) return
+    if (submitting || !step) return
     if (step.data.kind === 'concept') return advance(false)
     if (checked === null) return check(value)
     advance(!checked)
@@ -105,7 +129,7 @@ export function LessonPlayer({
   function onExerciseChange(v: unknown) {
     setValue(v)
     // En "emparejar" se comprueba solo al terminar todas las parejas.
-    if (step.data.kind === 'match' && v !== null) check(v)
+    if (step?.data.kind === 'match' && v !== null) check(v)
   }
 
   // Enter = comprobar / continuar (útil en computadora).
@@ -136,8 +160,9 @@ export function LessonPlayer({
   }
 
   if (result) {
-    return <Completion result={result} durationSec={duration} color={topic.color} topicSlug={topic.slug} onRetry={restart} />
+    return <Completion result={result} durationSec={duration} color={color} topicSlug={topicSlug} onRetry={restart} />
   }
+  if (!step) return <>{empty}</>
 
   const exercise = isExercise(step.data) ? step.data : null
   const canCheck = exercise ? value !== null && exercise.kind !== 'match' : true
@@ -152,15 +177,21 @@ export function LessonPlayer({
             type="button"
             onClick={() => setConfirmExit(true)}
             className="grid size-10 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted"
-            aria-label="Salir de la lección"
+            aria-label={TEXTS[kind].exit}
           >
             <X className="size-7" strokeWidth={2.6} />
           </button>
-          <Progress value={progress} className="h-4" color={topic.color} label="Avance de la lección" />
+          <Progress value={progress} className="h-4" color={color} label={kind === 'lesson' ? 'Avance de la lección' : 'Avance del repaso'} />
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-3 pb-64">
+        {step.context && (
+          <p className="mb-3 flex items-center gap-2 text-sm font-bold text-muted-foreground">
+            <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: step.context.color }} />
+            <span className="truncate">{step.context.label}</span>
+          </p>
+        )}
         {isRetry && checked === null && (
           <p className="mb-4 inline-flex rounded-full bg-streak/15 px-3 py-1 text-sm font-black text-streak">
             Repaso: ¡inténtalo otra vez!
@@ -223,13 +254,13 @@ export function LessonPlayer({
 
       <Dialog open={confirmExit} onOpenChange={setConfirmExit}>
         <DialogContent>
-          <DialogTitle>¿Salir de la lección?</DialogTitle>
-          <DialogDescription>Si sales ahora perderás el avance de esta lección.</DialogDescription>
+          <DialogTitle>{TEXTS[kind].confirm}</DialogTitle>
+          <DialogDescription>{TEXTS[kind].lose}</DialogDescription>
           <div className="grid gap-3 pt-2">
             <DialogClose asChild>
               <Button size="lg">Seguir aprendiendo</Button>
             </DialogClose>
-            <Button variant="ghost" className="text-danger" onClick={() => router.push(`/aprende/${topic.slug}`)}>
+            <Button variant="ghost" className="text-danger" onClick={() => router.push(exitHref)}>
               Salir
             </Button>
           </div>

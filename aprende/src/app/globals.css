@@ -184,3 +184,26 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Resaltado de SQL del laboratorio (solo colores: el texto debe medir igual que el del editor). */
+.sql-keyword {
+  color: var(--primary);
+}
+.sql-function {
+  color: oklch(0.55 0.13 210);
+}
+.sql-string {
+  color: var(--success-strong);
+}
+.sql-number {
+  color: oklch(0.6 0.16 60);
+}
+.sql-comment {
+  color: var(--muted-foreground);
+}
+.dark .sql-function {
+  color: oklch(0.78 0.11 210);
+}
+.dark .sql-number {
+  color: oklch(0.8 0.14 75);
+}

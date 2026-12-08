@@ -1,6 +1,7 @@
 import { CalendarDays, Flame, Gem, GraduationCap, Mail, Trophy } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { AchievementGrid } from '@/components/achievements'
 import { AvatarUploader } from '@/components/profile/avatar-uploader'
 import { LogoutButton, PasswordForm, Preferences, ProfileForm } from '@/components/profile/profile-forms'
 import { TopicIcon } from '@/components/topic-icon'
@@ -9,18 +10,21 @@ import { Progress } from '@/components/ui/progress'
 import { plural } from '@/lib/utils'
 import { requireUser } from '@/server/auth/current'
 import { getStatsFor } from '@/server/queries'
-import { getTopicProgress } from '@/server/services/progress'
+import { listAchievements } from '@/server/services/achievements'
+import { getTopicProgress } from '@/server/services/stats'
 import { getUser } from '@/server/services/users'
 
 export const metadata: Metadata = { title: 'Mi perfil' }
 
 export default async function ProfilePage() {
   const session = await requireUser()
-  const [user, stats, topics] = await Promise.all([
+  const [user, stats, topics, achievements] = await Promise.all([
     getUser(session.id),
     getStatsFor(session.id, session.timezone, session.dailyGoalXp),
     getTopicProgress(session.id),
+    listAchievements(session),
   ])
+  const unlockedCount = achievements.filter((a) => a.unlockedAt).length
   const since = new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric', timeZone: user.timezone }).format(user.createdAt)
 
   return (
@@ -62,6 +66,16 @@ export default async function ProfilePage() {
             </p>
           </div>
         </div>
+      </section>
+
+      <section id="logros" className="grid scroll-mt-24 gap-3">
+        <div className="flex items-end justify-between gap-2">
+          <h2 className="text-xl font-black">Logros</h2>
+          <span className="text-sm font-bold text-muted-foreground tabular-nums">
+            {unlockedCount}/{achievements.length}
+          </span>
+        </div>
+        <AchievementGrid items={achievements} />
       </section>
 
       <Card>

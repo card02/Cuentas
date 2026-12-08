@@ -158,6 +158,75 @@ export const lessonAttempts = pgTable(
   (t) => [index('lesson_attempts_user_idx').on(t.userId, t.createdAt)],
 )
 
+/**
+ * Repaso con repetición espaciada (sistema Leitner): un registro por ejercicio que la persona
+ * ya respondió. box sube con cada acierto (el ejercicio vuelve cada vez más tarde) y vuelve a 0
+ * con un error (vuelve de inmediato). step_id no tiene llave foránea a propósito: al recargar el
+ * contenido los pasos se reemplazan y el historial de repaso debe conservarse.
+ */
+export const stepReviews = pgTable(
+  'step_reviews',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    stepId: text('step_id').notNull(),
+    lessonId: text('lesson_id').notNull(),
+    box: integer('box').notNull().default(0),
+    dueAt: timestamp('due_at', { withTimezone: true }).notNull(),
+    correctCount: integer('correct_count').notNull().default(0),
+    wrongCount: integer('wrong_count').notNull().default(0),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.stepId] }), index('step_reviews_due_idx').on(t.userId, t.dueAt)],
+)
+
+/** Sesiones de repaso terminadas (dan XP y cuentan para la racha). */
+export const reviewSessions = pgTable(
+  'review_sessions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    correct: integer('correct').notNull(),
+    total: integer('total').notNull(),
+    xp: integer('xp').notNull(),
+    durationSec: integer('duration_sec').notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [index('review_sessions_user_idx').on(t.userId, t.createdAt)],
+)
+
+/** Retos del laboratorio SQL resueltos (el XP se gana una sola vez por reto). */
+export const labSolutions = pgTable(
+  'lab_solutions',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    challengeId: text('challenge_id').notNull(),
+    xp: integer('xp').notNull(),
+    attempts: integer('attempts').notNull().default(1),
+    query: text('query').notNull(),
+    solvedAt: timestamp('solved_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.challengeId] }), index('lab_solutions_user_idx').on(t.userId, t.solvedAt)],
+)
+
+/** Logros desbloqueados. Las definiciones viven en src/lib/achievements.ts. */
+export const userAchievements = pgTable(
+  'user_achievements',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    achievementId: text('achievement_id').notNull(),
+    unlockedAt: timestamp('unlocked_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.achievementId] })],
+)
+
 export type User = typeof users.$inferSelect
 export type Topic = typeof topics.$inferSelect
 export type Lesson = typeof lessons.$inferSelect

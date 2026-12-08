@@ -25,8 +25,11 @@ export default async function LessonPage({ params }: Props) {
 
   return (
     <LessonPlayer
-      lesson={{ id: data.lesson.id, title: data.lesson.title }}
-      topic={{ slug: data.topic.slug, title: data.topic.title, color: data.topic.color }}
+      kind="lesson"
+      color={data.topic.color}
+      submitUrl={`/api/lessons/${encodeURIComponent(data.lesson.id)}/complete`}
+      exitHref={`/aprende/${data.topic.slug}`}
+      topicSlug={data.topic.slug}
       steps={data.steps.map((s) => ({ id: s.id, data: s.data as StepData }))}
     />
   )

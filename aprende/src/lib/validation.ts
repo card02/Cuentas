@@ -69,6 +69,13 @@ export const completeLessonSchema = z.object({
   durationSec: z.number().int().min(0).max(24 * 3600).default(0),
 })
 
+export const completeReviewSchema = completeLessonSchema
+
+export const labSolveSchema = z.object({
+  query: z.string().trim().min(1, 'Escribe una consulta').max(5000, 'La consulta es demasiado larga'),
+  attempts: z.number().int().min(1).max(1000).default(1),
+})
+
 /** Convierte los errores de zod en { campo: mensaje } para mostrarlos junto a cada campo. */
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {}

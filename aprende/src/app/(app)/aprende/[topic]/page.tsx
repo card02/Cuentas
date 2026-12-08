@@ -1,4 +1,4 @@
-import { ArrowLeft, Trophy } from 'lucide-react'
+import { ArrowLeft, ArrowRight, SquareTerminal, Trophy } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -48,6 +48,22 @@ export default async function TopicPage({ params }: Props) {
           </span>
         </div>
       </header>
+
+      {topic.slug === 'sql' && (
+        <Link
+          href="/practicar#laboratorio"
+          className="press group flex items-center gap-4 rounded-3xl border-2 bg-card p-4 hover:bg-muted/50"
+        >
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl" style={{ backgroundColor: `color-mix(in oklab, ${topic.color} 15%, transparent)`, color: topic.color }}>
+            <SquareTerminal className="size-7" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-extrabold">Laboratorio SQL</span>
+            <span className="block text-sm text-muted-foreground">Escribe consultas reales sobre la base de una tienda.</span>
+          </span>
+          <ArrowRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      )}
 
       <LessonPath lessons={lessons} color={topic.color} />
 

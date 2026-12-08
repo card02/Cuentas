@@ -4,6 +4,10 @@ import { seedContent } from '@/server/seed/seed'
 import { authenticate, changePassword, getAvatar, registerUser, removeAvatar, setAvatar, updateProfile } from '@/server/services/users'
 import { getCatalog, getContinueLesson, getLessonForPlay, getTopicPath } from '@/server/services/content'
 import { completeLesson, getStats } from '@/server/services/progress'
+import { listAchievements } from '@/server/services/achievements'
+import { completeReview, getReviewSession, getReviewSummary } from '@/server/services/review'
+import { getLabProgress, solveChallenge } from '@/server/services/lab'
+import { LAB_CHALLENGES } from '@content/lab/challenges'
 import { createSession, deleteSession, validateSessionToken } from '@/server/auth/sessions'
 import { HttpError } from '@/server/errors'
 import { isExercise, type ExerciseStep, type StepData } from '@/lib/steps'
@@ -130,5 +134,70 @@ describe('contenido y progreso', () => {
 
     const cont = await getContinueLesson(user.id)
     expect(cont?.lesson.id).toBe(second)
+  })
+})
+
+describe('fase 2: logros, repaso y laboratorio', () => {
+  async function newUser(username: string) {
+    await registerUser({ displayName: username, username, email: `${username}@example.com`, password: 'secreto123' })
+    return { id: await authenticate(username, 'secreto123'), timezone: 'America/Guatemala', dailyGoalXp: 20 }
+  }
+
+  it('desbloquea logros al completar una lección perfecta, una sola vez', async () => {
+    const user = await newUser('carla')
+    const path = (await getTopicPath(topics[0]!.slug, user.id))!
+    const first = (await getLessonForPlay(path.lessons[0]!.id, user.id))!
+    const r = await completeLesson(user, first.lesson.id, { answers: perfectAnswers(first.steps), durationSec: 60 })
+    expect(r.newAchievements.map((a) => a.id)).toEqual(expect.arrayContaining(['primer-paso', 'sin-errores']))
+    const again = await completeLesson(user, first.lesson.id, { answers: perfectAnswers(first.steps), durationSec: 60 })
+    expect(again.newAchievements.map((a) => a.id)).not.toContain('primer-paso')
+    const list = await listAchievements(user)
+    expect(list.find((a) => a.id === 'primer-paso')?.unlockedAt).toBeTruthy()
+    expect(list.find((a) => a.id === 'racha-7')).toMatchObject({ unlockedAt: null, current: 1, goal: 7 })
+  })
+
+  it('programa los ejercicios fallados para repaso y los califica en el servidor', async () => {
+    const user = await newUser('dani')
+    const path = (await getTopicPath(topics[1]!.slug, user.id))!
+    const lesson = (await getLessonForPlay(path.lessons[0]!.id, user.id))!
+    const answers = perfectAnswers(lesson.steps)
+    const exercises = lesson.steps.filter((s) => isExercise(s.data))
+    const failed = exercises[0]!
+    delete answers[failed.id] // sin respuesta = incorrecta
+    await completeLesson(user, lesson.lesson.id, { answers, durationSec: 60 })
+
+    const summary = await getReviewSummary(user.id)
+    expect(summary).toMatchObject({ total: exercises.length, due: 1, mistakes: 1 })
+    const session = await getReviewSession(user.id)
+    expect(session.mode).toBe('due')
+    expect(session.steps.map((s) => s.id)).toEqual([failed.id])
+    expect(session.steps[0]!.topic.slug).toBe(topics[1]!.slug)
+
+    // Responder bien en el repaso lo saca de los pendientes y da XP.
+    const done = await completeReview(user, { answers: perfectAnswers(session.steps), durationSec: 20 })
+    expect(done).toMatchObject({ kind: 'review', correct: 1, total: 1, xp: 1 })
+    expect(done.newAchievements.map((a) => a.id)).toContain('repaso-1')
+    expect((await getReviewSummary(user.id)).due).toBe(0)
+    expect((await getReviewSession(user.id)).steps).toEqual([])
+    // Practicar de todos modos toma los que hace más tiempo no se ven.
+    expect((await getReviewSession(user.id, { extra: true })).steps.length).toBeGreaterThan(0)
+
+    // No se puede calificar un ejercicio que nunca se vio.
+    await expect(completeReview(user, { answers: { 'otro.tema#1': 0 }, durationSec: 5 })).rejects.toMatchObject({ status: 400 })
+  })
+
+  it('da XP del laboratorio una sola vez por reto y cuenta para la racha', async () => {
+    const user = await newUser('eli')
+    await expect(solveChallenge(user, 'no-existe', { query: 'select 1', attempts: 1 })).rejects.toMatchObject({ status: 404 })
+    const r = await solveChallenge(user, LAB_CHALLENGES[0]!.id, { query: LAB_CHALLENGES[0]!.solution, attempts: 2 })
+    expect(r).toMatchObject({ kind: 'lab', firstTime: true, xp: LAB_CHALLENGES[0]!.xp, solvedCount: 1 })
+    expect(r.streakExtended).toBe(true)
+    expect(r.newAchievements.map((a) => a.id)).toContain('sql-1')
+    const again = await solveChallenge(user, LAB_CHALLENGES[0]!.id, { query: 'SELECT nombre, ciudad FROM clientes', attempts: 1 })
+    expect(again).toMatchObject({ firstTime: false, xp: 0, solvedCount: 1 })
+    const stats = await getStats(user.id, user)
+    expect(stats.totalXp).toBe(LAB_CHALLENGES[0]!.xp)
+    expect(stats.today.xp).toBe(LAB_CHALLENGES[0]!.xp)
+    expect((await getLabProgress(user.id)).solved).toHaveProperty(LAB_CHALLENGES[0]!.id)
   })
 })
